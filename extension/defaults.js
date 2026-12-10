@@ -11,6 +11,16 @@ const DEAFD_DEFAULTS = {
   // "headlines": only headlines, links, titles, short text | "everything": any mention, hides whole paragraph/card
   scope: "headlines",
   disabledSites: [],
+  // Hide whole article pages whose headline / URL / tags match
+  articleOverlay: true,
+  // Also match link URLs (slugs), image file names, alt/title/aria-label
+  matchAttributes: true,
+  // Links to these domains (and their subdomains) are hidden; visiting them shows the full-page block
+  blockDomains: ["afd.de", "afdbundestag.de"],
+  // One per line. Substring of the link path, case-insensitive, "*" = wildcard. e.g. /thema/afd
+  blockPaths: [],
+  // If an item also contains one of these, it is NOT hidden (same rules as keywords)
+  exclusions: [],
   keywords: [
     "AfD",
     "AFD",
@@ -24,6 +34,7 @@ const DEAFD_DEFAULTS = {
     "Björn Höcke",
     "Bjoern Hoecke",
     "Höcke",
+    "Hoecke",
     "Beatrix von Storch",
     "Alexander Gauland",
     "Maximilian Krah",

@@ -9,7 +9,10 @@
     .count { color: #666; margin-bottom: 12px; }
     label.row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; gap: 8px; }
     select, textarea { font: inherit; }
-    textarea { width: 100%; box-sizing: border-box; height: 130px; margin-top: 4px; }
+    textarea { width: 100%; box-sizing: border-box; height: 110px; margin-top: 4px; }
+    details { margin: 8px 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    textarea.small { height: 64px; }
     .hint { color: #777; font-size: 11px; margin: 2px 0 6px; }
     .buttons { display: flex; gap: 8px; margin-top: 6px; }
     button { font: inherit; padding: 5px 10px; cursor: pointer; }
@@ -37,11 +40,31 @@
     </select>
   </label>
 
-  <div>Keywords</div>
-  <div class="hint">One per line. Terms like "AfD" match case-sensitively.</div>
-  <textarea id="keywords" spellcheck="false"></textarea>
+  <label class="row">Hide whole articles <input type="checkbox" id="articleOverlay"></label>
+  <label class="row">Match link URLs, images, alt text <input type="checkbox" id="matchAttributes"></label>
+
+  <details open>
+    <summary>Keywords</summary>
+    <div class="hint">One per line. Terms like "AfD" match case-sensitively.</div>
+    <textarea id="keywords" spellcheck="false"></textarea>
+  </details>
+  <details>
+    <summary>Blocked domains</summary>
+    <div class="hint">Links to these sites are hidden; visiting them is blocked. e.g. example.com</div>
+    <textarea id="blockDomains" class="small" spellcheck="false"></textarea>
+  </details>
+  <details>
+    <summary>Blocked URL paths</summary>
+    <div class="hint">Links containing this in their path are hidden. "*" = wildcard. e.g. /thema/afd</div>
+    <textarea id="blockPaths" class="small" spellcheck="false"></textarea>
+  </details>
+  <details>
+    <summary>Exceptions</summary>
+    <div class="hint">Never hide an item that also contains one of these terms.</div>
+    <textarea id="exclusions" class="small" spellcheck="false"></textarea>
+  </details>
   <div class="buttons">
-    <button id="save">Save keywords</button>
+    <button id="save">Save lists</button>
     <button id="reset">Reset to defaults</button>
   </div>
   <div id="status"></div>

@@ -1,6 +1,8 @@
 const $ = (id) => document.getElementById(id);
 let settings = null;
 let host = "";
+const LISTS = ["keywords", "blockDomains", "blockPaths", "exclusions"];
+const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
 
 function flash(msg) {
   $("status").textContent = msg;
@@ -16,7 +18,9 @@ function render() {
   $("enabled").checked = settings.enabled;
   $("mode").value = settings.mode;
   $("scope").value = settings.scope;
-  $("keywords").value = settings.keywords.join("\n");
+  $("articleOverlay").checked = settings.articleOverlay;
+  $("matchAttributes").checked = settings.matchAttributes;
+  for (const k of LISTS) $(k).value = settings[k].join("\n");
   $("host").textContent = host || "this site";
   $("siteOff").checked = settings.disabledSites.includes(host);
   $("siteOff").disabled = !host;
@@ -25,7 +29,7 @@ function render() {
 async function loadCount(tabId) {
   try {
     const res = await chrome.tabs.sendMessage(tabId, { type: "deafd-count" });
-    $("count").textContent = res.count ? `${res.count} item(s) hidden on this page` : "Nothing hidden on this page";
+    $("count").textContent = res.blocked ? "This page is blocked" : res.count ? `${res.count} item(s) hidden on this page` : "Nothing hidden on this page";
   } catch {
     $("count").textContent = "Not active on this page";
   }
@@ -44,18 +48,19 @@ async function loadCount(tabId) {
 
   $("enabled").onchange = (e) => save({ enabled: e.target.checked });
   $("mode").onchange = (e) => save({ mode: e.target.value });
+  $("articleOverlay").onchange = (e) => save({ articleOverlay: e.target.checked });
+  $("matchAttributes").onchange = (e) => save({ matchAttributes: e.target.checked });
   $("scope").onchange = (e) => save({ scope: e.target.value });
   $("siteOff").onchange = (e) => {
     const rest = settings.disabledSites.filter((d) => d !== host);
     save({ disabledSites: e.target.checked ? [...rest, host] : rest });
   };
   $("save").onclick = () => {
-    const keywords = $("keywords").value.split("\n").map((s) => s.trim()).filter(Boolean);
-    save({ keywords });
+    save(Object.fromEntries(LISTS.map((k) => [k, lines(k)])));
     flash("Saved");
   };
   $("reset").onclick = () => {
-    save({ keywords: DEAFD_DEFAULTS.keywords });
+    save(Object.fromEntries(LISTS.map((k) => [k, DEAFD_DEFAULTS[k]])));
     render();
     flash("Reset");
   };

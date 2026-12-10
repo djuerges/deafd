@@ -20,6 +20,22 @@
     "div.g", "div.MjjYud"
   ].join(",");
 
+  // Extra card selectors for specific news sites (checked against the real markup).
+  const SITE_CARDS = {
+    "faz.net": "[data-selector~=teaser-object]",
+    "spiegel.de": "[data-target-teaser]",
+    "tagesspiegel.de": "[data-bi-hook=teaser],[data-bi-hook=related-content]",
+    "taz.de": ".article-teaser",
+    "zeit.de": "[class*=zon-teaser]"
+  };
+  const siteCards = Object.entries(SITE_CARDS)
+    .filter(([d]) => location.hostname === d || location.hostname.endsWith("." + d))
+    .map(([, sel]) => sel);
+  const CARD_ALL = siteCards.length ? CARD + "," + siteCards.join(",") : CARD;
+
+  const OV = "data-deafd-overlay";
+  const ATTR_SEL = "a[href], img, [title], [aria-label]";
+
   const HEADLINE_LIKE = [
     "h1", "h2", "h3", "h4", "h5", "h6", "a", "button", "summary", "figcaption",
     "[role=heading]", "[class*=title i]", "[class*=headline i]", "[class*=heading i]"
@@ -30,6 +46,15 @@
 
   let settings = null;
   let matchers = [];
+  let slugMatcher = null;
+  let exclMatchers = [];
+  let domains = [];
+  let pathRes = [];
+  let overlay = null;
+  let overlayHref = null;
+  let dismissedHref = null;
+  let lastHref = location.href;
+  let lastCheck = 0;
   let observer = null;
   let pending = new Set();
   let timer = null;
@@ -52,6 +77,25 @@
   }
 
   const matches = (text) => matchers.some((re) => re.test(text));
+  const excluded = (text) => exclMatchers.length > 0 && exclMatchers.some((re) => re.test(text));
+
+  function slugText(path) {
+    let t = path;
+    try { t = decodeURIComponent(path); } catch { /* keep raw */ }
+    return t.replace(/[-_/.+~=,;:%]+/g, " ").replace(/\s+/g, " ");
+  }
+
+  function normDomain(d) {
+    return d.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/^www\./, "").replace(/[/?#].*$/, "");
+  }
+
+  const hostBlocked = (host) => domains.some((d) => host === d || host.endsWith("." + d));
+  const pathBlocked = (path) => {
+    let p = path;
+    try { p = decodeURIComponent(path); } catch { /* keep raw */ }
+    p = p.toLowerCase();
+    return pathRes.some((re) => re.test(p));
+  };
 
   function siteDisabled() {
     const host = location.hostname;
@@ -64,7 +108,7 @@
   }
 
   function findContainer(el) {
-    let c = el.closest(CARD);
+    let c = el.closest(CARD_ALL);
     if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
     c = el.closest(BLOCKS) || el.closest("a") || el;
     return NEVER.has(c.tagName) ? null : c;
@@ -104,16 +148,66 @@
     }
   }
 
+  // Container for attribute-based hits: nearest card, otherwise only the element itself
+  // (so an inline link or image never takes its whole paragraph with it).
+  function attrContainer(el) {
+    const c = el.closest(CARD_ALL);
+    if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
+    return el;
+  }
+
+  function attrHit(el) {
+    const tag = el.tagName;
+    if (tag === "A") {
+      const raw = el.getAttribute("href") || "";
+      if (raw.startsWith("#") || /^(javascript|mailto|tel):/i.test(raw)) return null;
+      let u;
+      try { u = new URL(el.href); } catch { return null; }
+      if (!/^https?:$/.test(u.protocol)) return null;
+      if (domains.length && hostBlocked(u.hostname.toLowerCase()) && u.hostname !== location.hostname) return u.pathname;
+      if (pathRes.length && pathBlocked(u.pathname)) return u.pathname;
+      if (u.pathname.length > 1 && slugMatcher && slugMatcher.test(slugText(u.pathname))) return slugText(u.pathname);
+    } else if (tag === "IMG") {
+      const src = el.currentSrc || el.getAttribute("src") || "";
+      if (src && !src.startsWith("data:") && slugMatcher) {
+        try {
+          const t = slugText(new URL(src, location.href).pathname);
+          if (slugMatcher.test(t)) return t;
+        } catch { /* ignore */ }
+      }
+      const alt = el.getAttribute("alt") || "";
+      if (alt.length >= 3 && matches(alt)) return alt;
+    }
+    for (const name of ["title", "aria-label"]) {
+      const v = el.getAttribute(name);
+      if (v && v.length >= 3 && (settings.scope === "everything" || v.length <= 300) && matches(v)) return v;
+    }
+    return null;
+  }
+
+  function scanAttributes(base) {
+    const list = base.matches(ATTR_SEL) ? [base] : [];
+    list.push(...base.querySelectorAll(ATTR_SEL));
+    for (const el of list) {
+      if (el.hasAttribute(ATTR) || el.closest(`[${PH}],[${OV}]`)) continue;
+      const hit = attrHit(el);
+      if (hit === null) continue;
+      const c = attrContainer(el);
+      if (excluded(c.textContent || "") || excluded(hit)) continue;
+      hide(c);
+    }
+  }
+
   function scan(root) {
     if (!root || !root.isConnected) return;
     const base = root.nodeType === Node.ELEMENT_NODE ? root : root.parentElement;
-    if (!base || base.closest(`[${PH}]`)) return;
+    if (!base || base.closest(`[${PH}],[${OV}]`)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         const p = n.parentElement;
         if (!p || SKIP_TAGS.has(p.tagName) || p.isContentEditable) return NodeFilter.FILTER_REJECT;
         if (n.nodeValue.length < 3 || !matches(n.nodeValue)) return NodeFilter.FILTER_REJECT;
-        if (p.closest(`[${PH}]`)) return NodeFilter.FILTER_REJECT;
+        if (p.closest(`[${PH}],[${OV}]`)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -122,12 +216,120 @@
     for (const el of hits) {
       if (!inScope(el)) continue;
       const c = findContainer(el);
-      if (c) hide(c);
+      if (c && !excluded(c.textContent || "")) hide(c);
     }
+    if (settings.matchAttributes || domains.length || pathRes.length) scanAttributes(base);
+  }
+
+  function ldNodes() {
+    const out = [];
+    const walk = (n) => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (!n || typeof n !== "object") return;
+      out.push(n);
+      if (n["@graph"]) walk(n["@graph"]);
+    };
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
+      try { walk(JSON.parse(s.textContent)); } catch { /* ignore bad JSON-LD */ }
+    });
+    return out;
+  }
+
+  const metaAll = (sel) => [...document.querySelectorAll(sel)].map((m) => m.content || "").filter(Boolean);
+
+  // Returns a short reason string if the current page should be blocked, else null.
+  function detectPage() {
+    if (hostBlocked(location.hostname.toLowerCase())) return "Site is on your block list";
+    if (!settings.articleOverlay) return null;
+    const ld = ldNodes();
+    const types = ld.flatMap((n) => [].concat(n["@type"] || []));
+    const isArticle =
+      metaAll('meta[property="og:type"]').some((t) => /article/i.test(t)) ||
+      types.some((t) => /Article|Posting/i.test(String(t))) ||
+      !!document.querySelector("article h1, h1[itemprop=headline], article [itemprop=headline]");
+    const slug = slugText(location.pathname);
+    if (pathBlocked(location.pathname)) return "URL is on your block list";
+    if (!isArticle) return null;
+
+    const titles = [
+      ...[...document.querySelectorAll("h1")].slice(0, 3).map((h) => h.textContent || ""),
+      ...metaAll('meta[property="og:title"], meta[name="twitter:title"]'),
+      ...ld.map((n) => n.headline).filter((h) => typeof h === "string"),
+      document.title
+    ].filter(Boolean);
+    const tags = [];
+    if (settings.scope === "everything") {
+      tags.push(
+        ...metaAll('meta[name="keywords"], meta[name="news_keywords"], meta[property="article:tag"]'),
+        ...ld.flatMap((n) => [].concat(n.keywords || [])).filter((k) => typeof k === "string")
+      );
+    }
+    const joined = titles.join(" | ");
+    if (excluded(joined)) return null;
+    if (titles.some((t) => matches(t))) return "Headline matches";
+    if (slugMatcher && slugMatcher.test(slug)) return "URL matches";
+    if (tags.some((t) => matches(t) || (slugMatcher && slugMatcher.test(t)))) return "Tags match";
+    return null;
+  }
+
+  function removeOverlay() {
+    if (overlay) overlay.remove();
+    overlay = null;
+    overlayHref = null;
+    document.documentElement.removeAttribute("data-deafd-lock");
+  }
+
+  function showOverlay(reason) {
+    if (overlay && overlayHref === location.href) return;
+    removeOverlay();
+    if (dismissedHref === location.href) return;
+    const o = document.createElement("div");
+    o.setAttribute(OV, "");
+    const box = document.createElement("div");
+    const h = document.createElement("h2");
+    h.textContent = "AfD content hidden";
+    const p = document.createElement("p");
+    p.textContent = reason;
+    box.append(h, p);
+    const row = document.createElement("div");
+    const back = document.createElement("button");
+    back.textContent = "Go back";
+    back.addEventListener("click", () => {
+      history.back();
+      setTimeout(() => { if (overlay) location.href = "about:blank"; }, 400);
+    });
+    row.append(back);
+    if (settings.mode !== "hide") {
+      const show = document.createElement("button");
+      show.textContent = "Show anyway";
+      show.addEventListener("click", () => {
+        dismissedHref = location.href;
+        removeOverlay();
+      });
+      row.append(show);
+    }
+    box.append(row);
+    o.append(box);
+    document.documentElement.append(o);
+    document.documentElement.setAttribute("data-deafd-lock", "");
+    overlay = o;
+    overlayHref = location.href;
+  }
+
+  function checkPage() {
+    lastCheck = Date.now();
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      removeOverlay();
+    }
+    const reason = detectPage();
+    if (reason) showOverlay(reason);
+    else removeOverlay();
   }
 
   function flush() {
     timer = null;
+    if (location.href !== lastHref || (!overlay && Date.now() - lastCheck > 1500)) checkPage();
     const roots = [...pending];
     pending = new Set();
     for (const r of roots) scan(r);
@@ -147,7 +349,7 @@
         } else {
           for (const n of m.addedNodes) {
             if (n.nodeType === Node.ELEMENT_NODE) {
-              if (!n.hasAttribute(PH)) queue(n);
+              if (!n.hasAttribute(PH) && !n.hasAttribute(OV)) queue(n);
             } else if (n.nodeType === Node.TEXT_NODE && n.parentElement) {
               queue(n.parentElement);
             }
@@ -170,20 +372,33 @@
     document.querySelectorAll(`[${PH}]`).forEach((n) => n.remove());
     document.querySelectorAll(`[${ATTR}]`).forEach((n) => n.removeAttribute(ATTR));
     document.querySelectorAll(`[${SHOWN}]`).forEach((n) => n.removeAttribute(SHOWN));
+    removeOverlay();
   }
 
   function apply() {
     stopObserver();
     reset();
     matchers = buildMatchers(settings.keywords);
-    if (!settings.enabled || siteDisabled() || !matchers.length) return;
+    const all = settings.keywords.map((k) => k.trim()).filter(Boolean);
+    slugMatcher = buildMatchers(all.map((k) => k.toLowerCase()))[0] || null;
+    exclMatchers = buildMatchers(settings.exclusions);
+    domains = settings.blockDomains.map(normDomain).filter(Boolean);
+    pathRes = settings.blockPaths
+      .map((p) => p.trim().toLowerCase())
+      .filter(Boolean)
+      .map((p) => new RegExp(p.split("*").map(esc).join(".*")));
+    if (!settings.enabled || siteDisabled()) return;
+    if (!matchers.length && !domains.length && !pathRes.length) return;
+    lastHref = location.href;
+    checkPage();
     scan(document.body);
     startObserver();
+    setTimeout(() => { if (settings && observer) checkPage(); }, 1500);
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
     if (msg && msg.type === "deafd-count") {
-      respond({ count: document.querySelectorAll(`[${ATTR}]`).length });
+      respond({ count: document.querySelectorAll(`[${ATTR}]`).length + (overlay ? 1 : 0), blocked: !!overlay });
     }
   });
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DeAfD",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hides AfD content (headlines, posts, videos, comments) on websites you browse. Everything runs locally.",
   "permissions": ["storage", "activeTab"],
   "action": {
