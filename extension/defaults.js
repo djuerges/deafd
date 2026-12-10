@@ -8,6 +8,8 @@ const DEAFD_DEFAULTS = {
   enabled: true,
   // "placeholder": collapse into a click-to-show bar | "hide": remove silently | "blur": blur, click to reveal
   mode: "placeholder",
+  // What to block: "all" = whole item (text + images), "images" = only pictures/videos of matching items, "text" = only the matching text
+  target: "all",
   // "headlines": only headlines, links, titles, short text | "everything": any mention, hides whole paragraph/card
   scope: "headlines",
   disabledSites: [],

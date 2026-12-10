@@ -156,6 +156,56 @@
     return el;
   }
 
+  const MEDIA = "picture, img, video";
+  const TEXT_BLOCKS = "h1,h2,h3,h4,h5,h6,p,blockquote,figcaption";
+
+  // Hide only the pictures/videos inside c (or c itself if it is one). Tiny icons are left alone.
+  function hideMedia(c) {
+    const list = c.matches(MEDIA) ? [c] : [...c.querySelectorAll(MEDIA)];
+    for (const m of list) {
+      const top = m.closest("picture") || m;
+      if (top.closest(`[${PH}]`)) continue;
+      const r = top.getBoundingClientRect();
+      if (r.width && r.width < 48) continue;
+      hide(top);
+    }
+  }
+
+  // Dispatch one hit according to the "block" target: all | images | text.
+  // kind: "text" (keyword in a text node) or "attr" (link/image/attribute hit).
+  function applyHit(el, kind) {
+    const target = settings.target;
+    if (target === "all") {
+      const c = kind === "attr" ? attrContainer(el) : findContainer(el);
+      if (c && !excluded(c.textContent || "")) hide(c);
+      return;
+    }
+    if (target === "images") {
+      let c = el.closest(CARD_ALL);
+      if (!c || NEVER.has(c.tagName) || (c.textContent || "").length > 4000) c = el;
+      if (excluded(c.textContent || "")) return;
+      hideMedia(c);
+      return;
+    }
+    // text only: never hide pictures or videos
+    if (el.tagName === "IMG") return;
+    let c;
+    if (kind === "attr") {
+      if (el.querySelector(MEDIA)) {
+        let ts = [...el.querySelectorAll(TEXT_BLOCKS)];
+        if (!ts.length) ts = [...el.querySelectorAll("span, div")].filter((t) => !t.querySelector(MEDIA) && (t.textContent || "").trim());
+        for (const t of ts) if (!excluded(t.textContent || "")) hide(t);
+        return;
+      }
+      c = el;
+    } else {
+      c = el.closest(BLOCKS) || el.closest("a") || el;
+      if (NEVER.has(c.tagName)) return;
+      if (c.querySelector(MEDIA) && c.textContent.length > 400) c = el;
+    }
+    if (!excluded(c.textContent || "")) hide(c);
+  }
+
   function attrHit(el) {
     const tag = el.tagName;
     if (tag === "A") {
@@ -192,9 +242,8 @@
       if (el.hasAttribute(ATTR) || el.closest(`[${PH}],[${OV}]`)) continue;
       const hit = attrHit(el);
       if (hit === null) continue;
-      const c = attrContainer(el);
-      if (excluded(c.textContent || "") || excluded(hit)) continue;
-      hide(c);
+      if (excluded(hit)) continue;
+      applyHit(el, "attr");
     }
   }
 
@@ -215,8 +264,7 @@
     for (let n = walker.nextNode(); n; n = walker.nextNode()) hits.push(n.parentElement);
     for (const el of hits) {
       if (!inScope(el)) continue;
-      const c = findContainer(el);
-      if (c && !excluded(c.textContent || "")) hide(c);
+      applyHit(el, "text");
     }
     if (settings.matchAttributes || domains.length || pathRes.length) scanAttributes(base);
   }
@@ -239,8 +287,8 @@
 
   // Returns a short reason string if the current page should be blocked, else null.
   function detectPage() {
-    if (hostBlocked(location.hostname.toLowerCase())) return "Site is on your block list";
-    if (!settings.articleOverlay) return null;
+    if (settings.target === "all" && hostBlocked(location.hostname.toLowerCase())) return "Site is on your block list";
+    if (!settings.articleOverlay || settings.target !== "all") return null;
     const ld = ldNodes();
     const types = ld.flatMap((n) => [].concat(n["@type"] || []));
     const isArticle =

@@ -26,6 +26,13 @@
 
   <label class="row">Enabled <input type="checkbox" id="enabled"></label>
   <label class="row">Disable on <span id="host"></span> <input type="checkbox" id="siteOff"></label>
+  <label class="row">Block
+    <select id="target">
+      <option value="all">Everything (text + images)</option>
+      <option value="images">Images &amp; videos only</option>
+      <option value="text">Text only</option>
+    </select>
+  </label>
   <label class="row">When found
     <select id="mode">
       <option value="placeholder">Collapse (click to show)</option>

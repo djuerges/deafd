@@ -17,6 +17,7 @@ function save(patch) {
 function render() {
   $("enabled").checked = settings.enabled;
   $("mode").value = settings.mode;
+  $("target").value = settings.target;
   $("scope").value = settings.scope;
   $("articleOverlay").checked = settings.articleOverlay;
   $("matchAttributes").checked = settings.matchAttributes;
@@ -47,6 +48,7 @@ async function loadCount(tabId) {
   if (tab) loadCount(tab.id);
 
   $("enabled").onchange = (e) => save({ enabled: e.target.checked });
+  $("target").onchange = (e) => save({ target: e.target.value });
   $("mode").onchange = (e) => save({ mode: e.target.value });
   $("articleOverlay").onchange = (e) => save({ articleOverlay: e.target.checked });
   $("matchAttributes").onchange = (e) => save({ matchAttributes: e.target.checked });
