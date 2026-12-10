@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "DeAfD",
+  "version": "0.1.0",
+  "description": "Hides AfD content (headlines, posts, videos, comments) on websites you browse. Everything runs locally.",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "DeAfD",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["defaults.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

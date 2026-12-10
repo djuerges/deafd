@@ -1,0 +1,33 @@
+// Shared by content script and popup.
+// Keyword rules:
+//  - one term per line
+//  - a term with an uppercase letter after its first character (e.g. "AfD") matches case-sensitively
+//  - every other term matches case-insensitively
+//  - terms match whole words; German genitive "s" is tolerated ("Weidels")
+const DEAFD_DEFAULTS = {
+  enabled: true,
+  // "placeholder": collapse into a click-to-show bar | "hide": remove silently | "blur": blur, click to reveal
+  mode: "placeholder",
+  // "headlines": only headlines, links, titles, short text | "everything": any mention, hides whole paragraph/card
+  scope: "headlines",
+  disabledSites: [],
+  keywords: [
+    "AfD",
+    "AFD",
+    "Alternative für Deutschland",
+    "Alternative fuer Deutschland",
+    "Alternative for Germany",
+    "Alice Weidel",
+    "Weidel",
+    "Tino Chrupalla",
+    "Chrupalla",
+    "Björn Höcke",
+    "Bjoern Hoecke",
+    "Höcke",
+    "Beatrix von Storch",
+    "Alexander Gauland",
+    "Maximilian Krah",
+    "Stephan Brandner",
+    "Jörg Meuthen"
+  ]
+};

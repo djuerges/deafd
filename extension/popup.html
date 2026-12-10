@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DeAfD</title>
+  <style>
+    body { width: 320px; margin: 0; padding: 14px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; }
+    h1 { font-size: 15px; margin: 0 0 2px; }
+    .count { color: #666; margin-bottom: 12px; }
+    label.row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; gap: 8px; }
+    select, textarea { font: inherit; }
+    textarea { width: 100%; box-sizing: border-box; height: 130px; margin-top: 4px; }
+    .hint { color: #777; font-size: 11px; margin: 2px 0 6px; }
+    .buttons { display: flex; gap: 8px; margin-top: 6px; }
+    button { font: inherit; padding: 5px 10px; cursor: pointer; }
+    #status { color: #2a7d2a; font-size: 11px; height: 14px; margin-top: 4px; }
+    @media (prefers-color-scheme: dark) { body { background: #202124; color: #e8eaed; } .count, .hint { color: #9aa0a6; } }
+  </style>
+</head>
+<body>
+  <h1>DeAfD</h1>
+  <div class="count" id="count">&nbsp;</div>
+
+  <label class="row">Enabled <input type="checkbox" id="enabled"></label>
+  <label class="row">Disable on <span id="host"></span> <input type="checkbox" id="siteOff"></label>
+  <label class="row">When found
+    <select id="mode">
+      <option value="placeholder">Collapse (click to show)</option>
+      <option value="hide">Hide completely</option>
+      <option value="blur">Blur (click to show)</option>
+    </select>
+  </label>
+  <label class="row">Match
+    <select id="scope">
+      <option value="headlines">Headlines &amp; titles</option>
+      <option value="everything">Any mention</option>
+    </select>
+  </label>
+
+  <div>Keywords</div>
+  <div class="hint">One per line. Terms like "AfD" match case-sensitively.</div>
+  <textarea id="keywords" spellcheck="false"></textarea>
+  <div class="buttons">
+    <button id="save">Save keywords</button>
+    <button id="reset">Reset to defaults</button>
+  </div>
+  <div id="status"></div>
+
+  <script src="defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
