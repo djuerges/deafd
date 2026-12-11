@@ -56,6 +56,14 @@ Full-page article blocking only works with "Everything (text + images)".
 | Cute animals (built-in drawings) | Nine built-in drawings. Offline, nothing is loaded. |
 | Random animal photos (online) | Random animal photos from placedog.net, cataas.com and placebear.com. Those services see your IP address and the requested size, not the page you are on (no referrer is sent). If a photo cannot be loaded, the built-in drawing is used. |
 
+## Options that depend on each other
+
+The popup keeps incompatible combinations apart:
+
+- **Replace pictures** only works when only pictures are blocked. Choosing it switches *Block* to *Images & videos only*; choosing *Everything (text + images)* or *Text only* afterwards switches *When found* back to the collapse bar.
+- **Collapse bar shows** only matters for the collapse bar and is greyed out for the other modes.
+- **Hide whole articles** (and the block for blocked sites) only exists when *Block* is *Everything*; it is greyed out otherwise.
+
 ## Match
 
 | Value | Effect |

@@ -56,6 +56,14 @@ Die Vollbild-Sperre für Artikel funktioniert nur mit „Alles (Text + Bilder)".
 | Süße Tiere (eingebaute Zeichnungen) | Neun eingebaute Zeichnungen. Offline, es wird nichts geladen. |
 | Zufällige Tierfotos (online) | Zufällige Tierfotos von placedog.net, cataas.com und placebear.com. Diese Dienste sehen deine IP-Adresse und die angefragte Größe, aber nicht die besuchte Seite (es wird kein Referrer gesendet). Lässt sich ein Foto nicht laden, wird die eingebaute Zeichnung verwendet. |
 
+## Einstellungen, die voneinander abhängen
+
+Das Popup verhindert unsinnige Kombinationen:
+
+- **Bilder ersetzen** funktioniert nur, wenn ausschließlich Bilder blockiert werden. Wer es wählt, bekommt bei *Blockieren* automatisch *Nur Bilder & Videos*; wählt man danach *Alles (Text + Bilder)* oder *Nur Text*, springt *Bei Treffer* zurück auf die eingeklappte Leiste.
+- **Die eingeklappte Leiste zeigt** spielt nur für die eingeklappte Leiste eine Rolle und ist bei den anderen Modi ausgegraut.
+- **Ganze Artikel ausblenden** (und die Sperre für blockierte Seiten) gibt es nur bei *Blockieren: Alles*; sonst ist der Schalter ausgegraut.
+
 ## Treffer in
 
 | Wert | Wirkung |

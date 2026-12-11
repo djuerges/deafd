@@ -90,3 +90,28 @@ test("short terms (JA) never match lowercase URL slugs or file names", () => {
   for (const id of ["a", "b", "c"]) assert.ok(!p.hidden("#" + id), id);
   assert.ok(p.hidden("#d"));
 });
+
+test("option dependencies: replace pictures needs images-only; other targets drop it", () => {
+  const dep = new Function(DEFAULTS_SRC + "; return deafdDependencies;")();
+  // choosing "replace" while blocking everything / text switches the target to images
+  assert.deepEqual(dep({ target: "all", mode: "replace" }, "mode"), { target: "images" });
+  assert.deepEqual(dep({ target: "text", mode: "replace" }, "mode"), { target: "images" });
+  assert.deepEqual(dep({ target: "images", mode: "replace" }, "mode"), {});
+  // choosing another target while "replace" is active falls back to the collapse bar
+  assert.deepEqual(dep({ target: "all", mode: "replace" }, "target"), { mode: "placeholder" });
+  assert.deepEqual(dep({ target: "text", mode: "replace" }, "target"), { mode: "placeholder" });
+  assert.deepEqual(dep({ target: "images", mode: "replace" }, "target"), {});
+  // unrelated combinations are untouched
+  assert.deepEqual(dep({ target: "all", mode: "blur" }, "mode"), {});
+  assert.deepEqual(dep({ target: "images", mode: "hide" }, "target"), {});
+});
+
+test("every preset is a consistent combination", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "extension", "popup.js"), "utf8");
+  const presets = new Function(DEFAULTS_SRC + "; " + src.slice(src.indexOf("const PRESETS"), src.indexOf("const activePreset")) + "; return PRESETS;")();
+  const dep = new Function(DEFAULTS_SRC + "; return deafdDependencies;")();
+  for (const [name, p] of Object.entries(presets)) {
+    assert.deepEqual(dep(p, "mode"), {}, name);
+    assert.deepEqual(dep(p, "target"), {}, name);
+  }
+});

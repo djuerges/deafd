@@ -754,3 +754,15 @@ const DEAFD_DEFAULTS = {
     // END GENERATED
   ]
 };
+
+// Option dependencies (used by the popup):
+//  - "Replace pictures" only makes sense when only pictures are blocked
+//  - the collapse-bar style only matters for the collapse mode
+//  - full-page blocks (whole articles / blocked sites) only exist when everything is blocked
+// `changed` is the setting the user just touched; returns the patch to apply on top.
+function deafdDependencies(s, changed) {
+  const patch = {};
+  if (changed === "mode" && s.mode === "replace" && s.target !== "images") patch.target = "images";
+  if (changed === "target" && s.target !== "images" && s.mode === "replace") patch.mode = "placeholder";
+  return patch;
+}

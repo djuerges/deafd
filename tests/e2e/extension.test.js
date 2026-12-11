@@ -360,3 +360,24 @@ test("one-line bars never get taller than a line, even inside stretching parents
   assert.ok(h > 0 && h < 60, "bar height " + h);
   await p.close();
 });
+
+test("popup: dependent options adjust each other and grey out rows that have no effect", { skip }, async () => {
+  const pop = await popup();
+  // default: block everything + collapse bar -> overlay switch and bar style are active
+  assert.equal(await pop.isDisabled("#placeholderInfo"), false);
+  assert.equal(await pop.isDisabled("#articleOverlay"), false);
+  // "Replace pictures" while blocking everything switches the target to images
+  await pop.selectOption("#mode", "replace");
+  assert.equal(await pop.inputValue("#target"), "images");
+  assert.equal(await pop.isDisabled("#placeholderInfo"), true, "bar style is irrelevant for replace");
+  assert.equal(await pop.isDisabled("#articleOverlay"), true, "full-page block only exists for target 'everything'");
+  assert.equal(await pop.isVisible("#packBox"), true);
+  // switching the target away from images drops replace again
+  await pop.selectOption("#target", "text");
+  assert.equal(await pop.inputValue("#mode"), "placeholder");
+  assert.equal(await pop.isDisabled("#placeholderInfo"), false);
+  assert.equal(await pop.isVisible("#packBox"), false);
+  await pop.selectOption("#target", "all");
+  assert.equal(await pop.isDisabled("#articleOverlay"), false);
+  await pop.close();
+});

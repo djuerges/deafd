@@ -13,6 +13,8 @@ function route(url) {
   if (p === "/") return "test.html";
   if (p === "/demo") return "demo.html";
   if (p === "/grid") return "grid.html";
+  if (p === "/en/demo") return "demo-en.html";
+  if (p === "/en/article-afd") return "article-afd-en.html";
   if (p.startsWith("/politik/")) return "article-slug.html";
   if (p === "/article-afd") return "article-afd.html";
   if (p === "/article-ok") return "article-ok.html";

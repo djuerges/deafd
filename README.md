@@ -14,21 +14,21 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
 
 <table>
   <tr>
-    <td align="center"><b>Vorher</b><br><img src="assets/screenshots/feed-before.png" width="400" alt="Nachrichtenseite vorher"></td>
-    <td align="center"><b>Nachher</b><br><img src="assets/screenshots/feed-collapsed.png" width="400" alt="Nachrichtenseite mit eingeklappten Treffern"></td>
+    <td align="center"><b>Vorher</b><br><img src="assets/screenshots/feed-before.de.png" width="400" alt="Nachrichtenseite vorher"></td>
+    <td align="center"><b>Nachher</b><br><img src="assets/screenshots/feed-collapsed.de.png" width="400" alt="Nachrichtenseite mit eingeklappten Treffern"></td>
   </tr>
   <tr>
-    <td align="center"><b>Vorschau beim Darüberfahren</b><br><img src="assets/screenshots/hover-preview.png" width="400" alt="Schwebende Vorschau der Schlagzeile"></td>
-    <td align="center"><b>Bilder ersetzen</b><br><img src="assets/screenshots/replace-animals.png" width="400" alt="Bilder durch Tierzeichnungen ersetzt"></td>
+    <td align="center"><b>Vorschau beim Darüberfahren</b><br><img src="assets/screenshots/hover-preview.de.png" width="400" alt="Schwebende Vorschau der Schlagzeile"></td>
+    <td align="center"><b>Bilder ersetzen</b><br><img src="assets/screenshots/replace-animals.de.png" width="400" alt="Bilder durch Tierzeichnungen ersetzt"></td>
   </tr>
 </table>
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.png">
-    <img src="assets/screenshots/popup-light.png" width="300" alt="Das Popup mit Voreinstellungen und Optionen">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.de.png">
+    <img src="assets/screenshots/popup-light.de.png" width="300" alt="Das Popup mit Voreinstellungen und Optionen">
   </picture>
-  <img src="assets/screenshots/article-block.png" width="460" alt="Vollbild-Sperre für einen ganzen Artikel">
+  <img src="assets/screenshots/article-block.de.png" width="460" alt="Vollbild-Sperre für einen ganzen Artikel">
 </p>
 
 ### Schnellstart
@@ -88,7 +88,7 @@ Standardmäßig keine Netzwerkanfragen, kein Tracking. Nur wenn du „Zufällige
 npm install
 scripts/test.sh          # Unit-Tests (jsdom) + End-to-End-Tests (echtes Chrome for Testing + Erweiterung)
 scripts/dev-browser.sh   # öffnet ein Chrome mit der Erweiterung und Testseiten
-node scripts/screenshots.js   # erzeugt die Screenshots für diese README neu
+node scripts/screenshots.js   # erzeugt die Screenshots (de + en) neu
 node scripts/update-names.js  # aktualisiert die Abgeordnetenlisten (Bundestag + Landtage) in defaults.js
 ```
 
@@ -116,21 +116,21 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
 
 <table>
   <tr>
-    <td align="center"><b>Before</b><br><img src="assets/screenshots/feed-before.png" width="400" alt="News page before"></td>
-    <td align="center"><b>After</b><br><img src="assets/screenshots/feed-collapsed.png" width="400" alt="News page with collapsed matches"></td>
+    <td align="center"><b>Before</b><br><img src="assets/screenshots/feed-before.en.png" width="400" alt="News page before"></td>
+    <td align="center"><b>After</b><br><img src="assets/screenshots/feed-collapsed.en.png" width="400" alt="News page with collapsed matches"></td>
   </tr>
   <tr>
-    <td align="center"><b>Hover preview</b><br><img src="assets/screenshots/hover-preview.png" width="400" alt="Floating headline preview"></td>
-    <td align="center"><b>Replace pictures</b><br><img src="assets/screenshots/replace-animals.png" width="400" alt="Pictures replaced by animal drawings"></td>
+    <td align="center"><b>Hover preview</b><br><img src="assets/screenshots/hover-preview.en.png" width="400" alt="Floating headline preview"></td>
+    <td align="center"><b>Replace pictures</b><br><img src="assets/screenshots/replace-animals.en.png" width="400" alt="Pictures replaced by animal drawings"></td>
   </tr>
 </table>
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.png">
-    <img src="assets/screenshots/popup-light.png" width="300" alt="The popup with presets and options">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.en.png">
+    <img src="assets/screenshots/popup-light.en.png" width="300" alt="The popup with presets and options">
   </picture>
-  <img src="assets/screenshots/article-block.png" width="460" alt="Full-page block for a whole article">
+  <img src="assets/screenshots/article-block.en.png" width="460" alt="Full-page block for a whole article">
 </p>
 
 ### Quick start
@@ -190,7 +190,7 @@ By default there are no network requests and no tracking. Only if you choose "Ra
 npm install
 scripts/test.sh          # unit tests (jsdom) + end-to-end tests (real Chrome for Testing + the extension)
 scripts/dev-browser.sh   # opens a Chrome with the extension and test pages
-node scripts/screenshots.js   # regenerates the screenshots used in this README
+node scripts/screenshots.js   # regenerates the screenshots (de + en)
 node scripts/update-names.js  # refreshes the member-of-parliament names (Bundestag + Landtage) in defaults.js
 ```
 

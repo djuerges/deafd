@@ -17,7 +17,8 @@ function flash(msg) {
   setTimeout(() => ($("status").textContent = ""), 1500);
 }
 
-function save(patch) {
+function save(patch, changed) {
+  patch = { ...patch, ...(changed ? deafdDependencies({ ...settings, ...patch }, changed) : {}) };
   settings = { ...settings, ...patch };
   chrome.storage.local.set(patch);
   $("preset").value = activePreset(settings);
@@ -42,6 +43,14 @@ function render() {
   $("replacePack").value = settings.replacePack;
   $("placeholderInfo").value = settings.placeholderInfo;
   $("packBox").style.display = settings.mode === "replace" ? "" : "none";
+  // rows that have no effect with the current choices are greyed out
+  const off = (el, flag) => {
+    const row = el.closest("label.row");
+    row.classList.toggle("off", flag);
+    el.disabled = flag;
+  };
+  off($("placeholderInfo"), settings.mode !== "placeholder");
+  off($("articleOverlay"), settings.target !== "all");
   $("target").value = settings.target;
   $("scope").value = settings.scope;
   $("articleOverlay").checked = settings.articleOverlay;
@@ -82,9 +91,12 @@ async function loadCount(tabId) {
   };
   $("fullTab").onclick = () => chrome.runtime.openOptionsPage();
   $("enabled").onchange = (e) => save({ enabled: e.target.checked });
-  $("target").onchange = (e) => save({ target: e.target.value });
+  $("target").onchange = (e) => {
+    save({ target: e.target.value }, "target");
+    render();
+  };
   $("mode").onchange = (e) => {
-    save({ mode: e.target.value });
+    save({ mode: e.target.value }, "mode");
     render();
   };
   $("placeholderInfo").onchange = (e) => save({ placeholderInfo: e.target.value });
