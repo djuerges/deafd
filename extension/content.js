@@ -290,7 +290,45 @@
     }
   }
 
+  // True when nothing a reader could see (text, pictures) sits between bar a and the later bar b
+  // in document order: thin dividers and empty wrappers do not count.
+  const MEDIA_TAGS = new Set(["IMG", "PICTURE", "VIDEO", "IFRAME", "CANVAS"]);
+  function onlyGapsBetween(a, b) {
+    const next = (n, skipKids) => {
+      if (!skipKids && n.firstChild) return n.firstChild;
+      for (; n; n = n.parentNode) if (n.nextSibling) return n.nextSibling;
+      return null;
+    };
+    let node = next(a, true);
+    for (let i = 0; node && i < 400; i++) {
+      if (node === b) return true;
+      if (node.nodeType === 3) {
+        if (node.nodeValue.trim()) return false;
+        node = next(node, false);
+      } else if (node.nodeType === 1) {
+        if (node.hasAttribute(PH) || node.hasAttribute(ATTR) || node.hasAttribute(TAG) || node.tagName === "SCRIPT" || node.tagName === "STYLE") node = next(node, true);
+        else if (MEDIA_TAGS.has(node.tagName)) return false;
+        else node = next(node, false);
+      } else node = next(node, false);
+    }
+    return false;
+  }
+
+  // Bars that sit in different wrappers but belong to one block (a topic list whose rows are all
+  // hits) become one bar. Anything visible between two bars keeps them apart.
+  const BLOCK_BOUNDARY = "section, ul, ol, main, aside, header, footer, form, table";
+  function mergeAcross() {
+    let cur = null;
+    for (const b of document.querySelectorAll(`[${PH}]`)) {
+      if (!b._els || b.hasAttribute("data-cell")) { cur = null; continue; }
+      if (cur && cur.isConnected && cur.closest(BLOCK_BOUNDARY) === b.closest(BLOCK_BOUNDARY) && onlyGapsBetween(cur, b)) mergeInto(cur, b);
+      else cur = b;
+    }
+  }
+
+  let mergeAcrossPending = false;
   function coalesce() {
+    mergeAcrossPending = dirty.size > 0;
     for (const parent of dirty) {
       if (!parent.isConnected) continue;
       let cur = null;
@@ -305,6 +343,7 @@
       }
     }
     dirty.clear();
+    if (mergeAcrossPending) mergeAcross();
   }
 
   // If el is the only thing inside its wrapper(s), hide the outermost such wrapper instead, so
@@ -587,7 +626,21 @@
 
   // Dispatch one hit according to the "block" target: all | images | text.
   // kind: "text" (keyword in a text node) or "attr" (link/image/attribute hit).
+  // Navigation (menus, topic strips) is not content: leave it alone.
+  const NAV_CLASS = /(^|[\s_-])(nav|navbar|navigation|mainnav|topnav|subnav|menu)([\s_-]|$)/i;
+  function inNav(el) {
+    if (el.closest('nav, [role="navigation"], [role="menubar"], [role="menu"]')) return true;
+    // the page header (not the header of an article card)
+    const head = el.closest("header, [role=banner]");
+    if (head && !head.closest("article, main, li")) return true;
+    for (let n = el, i = 0; n && i < 5; n = n.parentElement, i++) {
+      if (typeof n.className === "string" && NAV_CLASS.test(n.className) && (n.textContent || "").length < 600) return true;
+    }
+    return false;
+  }
+
   function applyHit(el, kind) {
+    if (inNav(el)) return;
     lastHit = el;
     try {
       applyHitInner(el, kind);

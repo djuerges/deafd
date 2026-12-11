@@ -531,3 +531,20 @@ test("performance: 3000 cards are processed in a few seconds without freezing th
   assert.ok(ms < 8000, `took ${ms}ms`);
   await p.close();
 });
+
+test("topic list: adjacent hits in separate wrappers become one bar; menu links and later blocks are untouched", { skip }, async () => {
+  const p = await open("/site/topic");
+  const r = await p.evaluate(() => ({
+    topicBars: document.querySelectorAll("#topic [data-deafd-placeholder]").length,
+    label: (document.querySelector("#topic [data-deafd-placeholder] .deafd-label") || {}).textContent,
+    navHidden: document.querySelectorAll("#topnav [data-deafd]").length,
+    otherBars: document.querySelectorAll("#other [data-deafd-placeholder]").length,
+    weather: document.querySelector("#other a[href='/a/6']").closest("article").hasAttribute("data-deafd"),
+  }));
+  assert.equal(r.topicBars, 1);
+  assert.match(r.label, /4 /);
+  assert.equal(r.navHidden, 0);
+  assert.equal(r.otherBars, 2, "the weather card between the two hits keeps them apart");
+  assert.equal(r.weather, false);
+  await p.close();
+});
