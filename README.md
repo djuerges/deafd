@@ -36,7 +36,6 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.de.png">
     <img src="assets/screenshots/popup-light.de.png" width="300" alt="Das Popup mit Voreinstellungen und Optionen">
   </picture>
-  <img src="assets/screenshots/article-block.de.png" width="460" alt="Vollbild-Sperre für einen ganzen Artikel">
 </p>
 
 ### Schnellstart
@@ -143,7 +142,6 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/popup-dark.en.png">
     <img src="assets/screenshots/popup-light.en.png" width="300" alt="The popup with presets and options">
   </picture>
-  <img src="assets/screenshots/article-block.en.png" width="460" alt="Full-page block for a whole article">
 </p>
 
 ### Quick start

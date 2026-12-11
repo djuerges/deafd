@@ -112,11 +112,6 @@ async function session(lang, colorScheme, fn) {
         await p.close();
       }
 
-      await set({ articleOverlay: true });
-      p = await page("/article-afd");
-      await shot(p, "article-block");
-      await p.close();
-
       // Chrome Web Store screenshots, 1280x800
       if (scheme === "light") {
         const store = async (fn, name) => {
