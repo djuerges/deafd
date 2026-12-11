@@ -1,6 +1,6 @@
 // Uploads the built packages to the stores' APIs. Credentials come from environment variables only;
 // nothing is stored or logged.
-//   node scripts/publish.js chrome [--publish]    needs CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, CWS_EXTENSION_ID
+//   node scripts/publish.js chrome [--publish]    needs CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, CWS_PUBLISHER_ID, CWS_EXTENSION_ID
 //   node scripts/publish.js firefox               needs AMO_JWT_ISSUER, AMO_JWT_SECRET (and AMO_ADDON_ID after the first upload)
 //   node scripts/publish.js safari                archives the app for App Store Connect (signing via your Xcode team)
 //   add --dry to print what would be sent without any network call
@@ -18,15 +18,15 @@ const need = (names) => {
   if (missing.length) throw new Error(`missing environment variables: ${missing.join(", ")}`);
 };
 
-// ---- Chrome Web Store (API v1.1) ---------------------------------------------------------
+// ---- Chrome Web Store (API v2; v1.1 is closed to new publishers) -------------------------
+// v2 can only update an item that already exists: create it once in the dashboard (first upload + listing).
 async function chrome({ fetch = globalThis.fetch, publish = false, dry = false } = {}) {
-  // no CWS_EXTENSION_ID yet: the first upload creates the item and prints its id
-  if (!dry) need(["CWS_CLIENT_ID", "CWS_CLIENT_SECRET", "CWS_REFRESH_TOKEN"]);
-  const id = process.env.CWS_EXTENSION_ID;
+  if (!dry) need(["CWS_CLIENT_ID", "CWS_CLIENT_SECRET", "CWS_REFRESH_TOKEN", "CWS_PUBLISHER_ID", "CWS_EXTENSION_ID"]);
+  const item = `publishers/${process.env.CWS_PUBLISHER_ID || "<publisher id>"}/items/${process.env.CWS_EXTENSION_ID || "<extension id>"}`;
   const file = zipFor("chrome");
   const calls = [
-    { name: "upload", method: id ? "PUT" : "POST", url: `https://www.googleapis.com/upload/chromewebstore/v1.1/items${id ? "/" + id : ""}?uploadType=media` },
-    ...(publish && id ? [{ name: "publish", method: "POST", url: `https://www.googleapis.com/chromewebstore/v1.1/items/${id}/publish` }] : []),
+    { name: "upload", method: "POST", url: `https://chromewebstore.googleapis.com/upload/v2/${item}:upload` },
+    ...(publish ? [{ name: "publish", method: "POST", url: `https://chromewebstore.googleapis.com/v2/${item}:publish` }] : []),
   ];
   if (dry) return calls;
   const tok = await fetch("https://oauth2.googleapis.com/token", {
@@ -40,16 +40,13 @@ async function chrome({ fetch = globalThis.fetch, publish = false, dry = false }
     }),
   }).then((r) => r.json());
   if (!tok.access_token) throw new Error("Chrome Web Store: could not get an access token");
-  const headers = { authorization: `Bearer ${tok.access_token}`, "x-goog-api-version": "2" };
+  const headers = { authorization: `Bearer ${tok.access_token}` };
   const results = [];
   for (const c of calls) {
     const res = await fetch(c.url, { method: c.method, headers, body: c.name === "upload" ? fs.readFileSync(file) : undefined });
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
     results.push({ name: c.name, json });
-    if (!id && c.name === "upload" && json.id) console.error(`created item ${json.id}: set CWS_EXTENSION_ID=${json.id} for the next uploads and finish the listing in the dashboard`);
-    if (json.uploadState === "FAILURE" || (json.status && json.status.some && json.status.some((s) => s !== "OK" && s !== "ITEM_PENDING_REVIEW"))) {
-      throw new Error(`Chrome Web Store ${c.name} failed: ${JSON.stringify(json)}`);
-    }
+    if (!res.ok || json.uploadState === "FAILED" || json.error) throw new Error(`Chrome Web Store ${c.name} failed: ${JSON.stringify(json)}`);
   }
   return results;
 }
