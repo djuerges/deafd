@@ -28,5 +28,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/deafd-chrome-*.zip dist/deafd-firefox-*.zip \
-            --title "DeAfD ${GITHUB_REF_NAME}" --generate-notes \
+            --title "DeAfD ${GITHUB_REF_NAME}" --prerelease --generate-notes \
             --notes "Install without a store: unzip the Chrome zip and use chrome://extensions → Developer mode → Load unpacked (Chrome/Edge/Brave); Firefox: about:debugging → Load Temporary Add-on → manifest.json from the unzipped Firefox zip. Safari: App Store only. Details in the README."
