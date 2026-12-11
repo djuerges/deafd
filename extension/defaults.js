@@ -45,6 +45,17 @@ const DEAFD_DEFAULTS = {
     "afd-fraktion-rlp.de",
     "afd-fraktion-mv.de",
     "generation-deutschland.de",
+    "afd-lsa.de",
+    "afdsachsenanhalt.de",
+    "afd-fraktion-thueringen.de",
+    "afd-thl.de",
+    "afdfraktion-nrw.de",
+    "afd-fraktion.nrw",
+    "afd-fraktion-hessen.de",
+    "afd-fraktion-niedersachsen.de",
+    "afd-fraktion-brandenburg.de",
+    "afd-fraktion.berlin",
+    // NOT afd-berlin.de: that one sells anti-AfD merchandise
     // AfD-aligned / right-wing media
     "jungefreiheit.de",
     "junge-freiheit.de",

@@ -79,3 +79,14 @@ test("settings never use chrome.storage.sync (default lists exceed its 8KB item 
   const size = JSON.stringify(D.names).length;
   assert.ok(size > 8192, "names list size " + size + " (guard: if this shrinks below 8KB the sync quota would no longer matter)");
 });
+
+test("short terms (JA) never match lowercase URL slugs or file names", () => {
+  const p = load(`<ul>
+    <li id="a"><a href="https://example.com/ja/news/tokyo">Tokyo news</a></li>
+    <li id="b"><a href="/politik/ja-zum-tempolimit">Tempolimit kommt</a></li>
+    <li id="c"><img src="/img/ja-nein.jpg" alt="Abstimmung"></li>
+    <li id="d"><a href="/politik/junge-alternative-aufgeloest">Jugend</a></li>
+  </ul>`, { settings: { mode: "hide" } });
+  for (const id of ["a", "b", "c"]) assert.ok(!p.hidden("#" + id), id);
+  assert.ok(p.hidden("#d"));
+});

@@ -878,7 +878,9 @@
     reset();
     const terms = [...settings.keywords, ...settings.names];
     matchers = buildMatchers(terms);
-    const all = terms.map((k) => k.trim()).filter(Boolean);
+    // URL slugs and file names are lowercase: a 2-letter term like "JA" would match every
+    // "ja" (yes, Japanese locale paths /ja/ ...). Short terms only count in real text.
+    const all = terms.map((k) => k.trim()).filter((k) => k.length > 2);
     slugMatcher = buildMatchers(all.map((k) => k.toLowerCase()))[0] || null;
     exclMatchers = buildMatchers(settings.exclusions);
     domains = settings.blockDomains.map(normDomain).filter(Boolean);
