@@ -247,9 +247,10 @@
 
   function mergeInto(first, other) {
     first._els.push(...other._els);
-    first._heads.push(...other._heads);
+    // the same story is often teased twice on one page: list and count it once
+    for (const h of other._heads) if (!h || !first._heads.includes(h)) first._heads.push(h);
     other.remove();
-    const n = first._els.length;
+    const n = first._heads.length;
     first.querySelector(".deafd-label").textContent = t(first.getAttribute(PH) === "hover" ? "ph_label_hover_n" : "ph_label_n", String(n));
     const peek = first.querySelector(".deafd-peek");
     if (peek) {
@@ -821,7 +822,7 @@
   });
 
   function load() {
-    chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
+    chrome.storage.local.get(DEAFD_DEFAULTS, (s) => {
       settings = s;
       if (document.documentElement) {
         apply();
@@ -831,7 +832,7 @@
   }
 
   chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area === "sync") load();
+    if (area === "local") load();
   });
 
   load();

@@ -39,7 +39,7 @@ function load(body, opts = {}) {
     },
     storage: {
       onChanged: { addListener: (f) => listeners.push(f) },
-      sync: { get: (d, cb) => cb({ ...d, ...sync }) },
+      local: { get: (d, cb) => cb({ ...d, ...sync }) },
     },
   };
   w.eval(DEFAULTS_SRC + ";window.DEAFD_DEFAULTS_X = DEAFD_DEFAULTS;");
@@ -58,7 +58,7 @@ function load(body, opts = {}) {
     // simulate the user changing settings in the popup
     async change(patch) {
       Object.assign(sync, patch);
-      listeners.forEach((f) => f({}, "sync"));
+      listeners.forEach((f) => f({}, "local"));
       await wait(10);
     },
     async settle(ms = 450) { await wait(ms); },

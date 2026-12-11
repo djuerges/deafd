@@ -58,12 +58,12 @@ async function popup() {
 }
 async function setSettings(obj) {
   const p = await popup();
-  await p.evaluate((o) => chrome.storage.sync.set(o), obj);
+  await p.evaluate((o) => chrome.storage.local.set(o), obj);
   await p.close();
 }
 async function reset() {
   const p = await popup();
-  await p.evaluate(() => Promise.all([chrome.storage.sync.clear(), chrome.storage.local.clear()]));
+  await p.evaluate(() => Promise.all([chrome.storage.local.clear(), chrome.storage.local.clear()]));
   await p.close();
 }
 async function open(url) {

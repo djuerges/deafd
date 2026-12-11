@@ -19,7 +19,7 @@ function flash(msg) {
 
 function save(patch) {
   settings = { ...settings, ...patch };
-  chrome.storage.sync.set(patch);
+  chrome.storage.local.set(patch);
   $("preset").value = activePreset(settings);
 }
 
@@ -63,7 +63,7 @@ async function loadCount(tabId) {
 
 (async () => {
   localize();
-  settings = await chrome.storage.sync.get(DEAFD_DEFAULTS);
+  settings = await chrome.storage.local.get(DEAFD_DEFAULTS);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
     const u = new URL(tab.url);

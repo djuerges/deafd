@@ -167,3 +167,14 @@ test("only the 'hover' info mode has a popover; label shows no headline anywhere
     assert.equal(ph(p).getAttribute("title"), null);
   }
 });
+
+test("the same headline teased twice is merged into one entry (count 1)", () => {
+  const p = load(`<div id="w">
+    <article><h3>AfD und BSW gegen ÖRR</h3></article>
+    <article><h3>AfD und BSW gegen ÖRR</h3></article>
+    <article><h3>Neue AfD Umfrage</h3></article>
+  </div>`);
+  const ph = p.$("[data-deafd-placeholder]");
+  assert.deepEqual([...ph._heads], ["AfD und BSW gegen ÖRR", "Neue AfD Umfrage"]);
+  assert.match(ph.querySelector(".deafd-label").textContent, /2/);
+});

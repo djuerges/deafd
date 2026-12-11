@@ -54,7 +54,7 @@ async function session(colorScheme, fn) {
       const set = async (obj) => {
         const p = await ctx.newPage();
         await p.goto(`chrome-extension://${extId}/popup.html`);
-        await p.evaluate((o) => chrome.storage.sync.clear().then(() => chrome.storage.sync.set(o)), obj);
+        await p.evaluate((o) => chrome.storage.local.clear().then(() => chrome.storage.local.set(o)), obj);
         await p.close();
       };
       const page = async (url = "/demo") => {
