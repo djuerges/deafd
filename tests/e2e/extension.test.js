@@ -27,7 +27,8 @@ before(async () => {
   ctx = await chromium.launchPersistentContext(profile, {
     headless: false,
     executablePath: chromeBin,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new", "--use-mock-keychain", "--password-store=basic"],
+    ignoreDefaultArgs: ["--disable-extensions"],
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new", "--disable-features=DisableLoadExtensionCommandLineSwitch", "--use-mock-keychain", "--password-store=basic"],
     viewport: { width: 1200, height: 900 },
   });
   const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker", { timeout: 15000 }));
