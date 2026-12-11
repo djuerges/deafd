@@ -40,7 +40,13 @@ Browser-Erweiterung für Chrome (auch Edge, Brave), Firefox und Safari, die AfD-
 
 ### Schnellstart
 
-Aus dem Quellcode (bis die Store-Einträge online sind):
+Ohne Store: ZIP-Datei von der [Releases-Seite](https://github.com/djuerges/deafd/releases/latest) laden und entpacken (Chrome-ZIP für Chrome / Edge / Brave, Firefox-ZIP für Firefox). Die Store-Versionen aktualisieren sich automatisch, die ZIP-Dateien nicht.
+
+- **Chrome / Edge / Brave:** `chrome://extensions` öffnen, Entwicklermodus aktivieren, „Entpackte Erweiterung laden" und den entpackten Ordner wählen.
+- **Firefox (ab 128):** `about:debugging#/runtime/this-firefox` → „Temporäres Add-on laden" → `manifest.json` im entpackten Firefox-Ordner. Temporäre Add-ons verschwinden beim Neustart von Firefox.
+- **Safari:** nur über den App Store oder aus dem Quellcode (siehe unten).
+
+Aus dem Quellcode:
 
 - **Chrome / Edge / Brave:** `chrome://extensions` öffnen, Entwicklermodus aktivieren, „Entpackte Erweiterung laden" und den Ordner `extension/` wählen.
 - **Firefox (ab 128):** `npm run build:firefox`, dann `about:debugging#/runtime/this-firefox` → „Temporäres Add-on laden" → `dist/firefox/manifest.json`. Beim Installieren wird der Zugriff auf Webseiten abgefragt.
@@ -152,7 +158,13 @@ Browser extension for Chrome (also Edge, Brave), Firefox and Safari that hides A
 
 ### Quick start
 
-From source (until the store listings are live):
+Without a store: download the zip from the [Releases page](https://github.com/djuerges/deafd/releases/latest) and unzip it (Chrome zip for Chrome / Edge / Brave, Firefox zip for Firefox). Store versions update automatically, the zips do not.
+
+- **Chrome / Edge / Brave:** open `chrome://extensions`, enable Developer mode, "Load unpacked" and select the unzipped folder.
+- **Firefox (128+):** `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → `manifest.json` in the unzipped Firefox folder. Temporary add-ons are removed when Firefox restarts.
+- **Safari:** App Store or from source only (see below).
+
+From source:
 
 - **Chrome / Edge / Brave:** open `chrome://extensions`, enable Developer mode, "Load unpacked" and select the `extension/` folder.
 - **Firefox (128+):** `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → `dist/firefox/manifest.json`. Firefox asks for access to websites on install.
