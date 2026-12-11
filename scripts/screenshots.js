@@ -100,6 +100,13 @@ async function session(lang, colorScheme, fn) {
           await p.waitForTimeout(250);
         }
         if (scheme === "light") {
+          // collapse: drop everything after the bar so the popover floats over empty space
+          if (name === "collapse") {
+            await p.evaluate(() => {
+              const bar = document.querySelector("main [data-deafd-placeholder]");
+              for (let n = bar.nextElementSibling; n; n = n.nextElementSibling) n.style.visibility = "hidden";
+            });
+          }
           // clip to the first two articles (plus the hover popover that may stick out)
           // first two articles only: the second one is the AfD post, so it is plain to see what happened to it
           // (strict: it is simply gone, so the crop ends after the first article)
