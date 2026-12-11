@@ -15,3 +15,24 @@ test("store listings: short description fits the 132 character limit", () => {
     assert.ok(m[1].length <= 132, `${f}: ${m[1].length}`);
   }
 });
+
+test("firefox build: event-page background, gecko id, host permissions; chrome build untouched", () => {
+  const os = require("os");
+  const { build } = require("../../scripts/build");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "deafd-build-"));
+  const ff = build("firefox", tmp).manifest;
+  const ch = build("chrome", tmp).manifest;
+  assert.deepEqual(ff.background, { scripts: ["defaults.js", "background.js"] });
+  assert.ok(ff.browser_specific_settings.gecko.id.includes("@"));
+  assert.deepEqual(ff.browser_specific_settings.gecko.data_collection_permissions, { required: ["none"] });
+  assert.deepEqual(ff.host_permissions, ["http://*/*", "https://*/*"]);
+  assert.equal(ch.background.service_worker, "background.js");
+  assert.equal(ch.browser_specific_settings, undefined);
+  assert.ok(fs.existsSync(path.join(tmp, "firefox", "background.js")));
+  assert.equal(ff.version, ch.version);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test("background.js works as service worker and as event page (importScripts is optional)", () => {
+  assert.match(read("extension/background.js"), /typeof importScripts === "function"/);
+});

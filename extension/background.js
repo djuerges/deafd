@@ -1,6 +1,7 @@
 // Runs once per install/update: moves settings from the old chrome.storage.sync location to
 // chrome.storage.local and converts legacy full lists to the delta format (see defaults.js).
-importScripts("defaults.js");
+// Chrome runs this as a service worker (importScripts); Firefox loads defaults.js first via manifest "scripts".
+if (typeof importScripts === "function") importScripts("defaults.js");
 
 chrome.runtime.onInstalled.addListener(async () => {
   const sync = await chrome.storage.sync.get(null);
