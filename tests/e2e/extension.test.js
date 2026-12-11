@@ -44,6 +44,8 @@ after(async () => {
 async function popup() {
   const p = await ctx.newPage();
   await p.goto(`chrome-extension://${extId}/popup.html`);
+  // settings load asynchronously: handlers only exist once the lists are rendered
+  await p.waitForFunction(() => document.getElementById("keywords").value.length > 0);
   return p;
 }
 async function setSettings(obj) {
