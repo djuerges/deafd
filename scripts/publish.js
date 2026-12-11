@@ -63,7 +63,7 @@ function amoJwt(issuer, secret, now = Math.floor(Date.now() / 1000)) {
 async function firefox({ fetch = globalThis.fetch, dry = false } = {}) {
   if (!dry) need(["AMO_JWT_ISSUER", "AMO_JWT_SECRET"]);
   const addon = process.env.AMO_ADDON_ID; // slug or id; empty on the very first upload
-  const plan = ["POST /api/v5/addons/upload/ (channel=listed)", addon ? `POST /api/v5/addons/addon/${addon}/versions/` : "POST /api/v5/addons/ (creates the listing)"];
+  const plan = ["POST /api/v5/addons/upload/ (channel=listed)", addon ? `POST /api/v5/addons/addon/${addon}/versions/` : "POST /api/v5/addons/addon/ (creates the listing)"];
   if (dry) return plan;
   const base = "https://addons.mozilla.org";
   const auth = () => ({ authorization: `JWT ${amoJwt(process.env.AMO_JWT_ISSUER, process.env.AMO_JWT_SECRET)}` });
@@ -76,10 +76,10 @@ async function firefox({ fetch = globalThis.fetch, dry = false } = {}) {
     up = await fetch(`${base}/api/v5/addons/upload/${up.uuid}/`, { headers: auth() }).then((r) => r.json());
   }
   if (!up.valid) throw new Error(`addons.mozilla.org rejected the upload: ${JSON.stringify(up.validation || up)}`);
-  const url = addon ? `${base}/api/v5/addons/addon/${addon}/versions/` : `${base}/api/v5/addons/`;
+  const url = addon ? `${base}/api/v5/addons/addon/${addon}/versions/` : `${base}/api/v5/addons/addon/`;
   const body = addon
     ? { upload: up.uuid }
-    : { version: { upload: up.uuid }, categories: { firefox: ["social-communication"] }, name: { "en-US": "DeAfD" }, summary: { "en-US": "Hides AfD content on websites you browse. Runs locally." } };
+    : { version: { upload: up.uuid, license: "MIT" }, homepage: { "en-US": "https://github.com/djuerges/deafd" }, support_url: { "en-US": "https://github.com/djuerges/deafd/issues" }, categories: { firefox: ["social-communication"] }, name: { "en-US": "DeAfD" }, summary: { "en-US": "Hides AfD content on websites you browse. Runs locally." } };
   const res = await fetch(url, { method: "POST", headers: { ...auth(), "content-type": "application/json" }, body: JSON.stringify(body) });
   const json = await res.json();
   if (!res.ok) throw new Error(`addons.mozilla.org: ${JSON.stringify(json)}`);
