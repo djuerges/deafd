@@ -345,3 +345,18 @@ test("settings with the long default lists persist (storage.local, no 8KB sync q
   assert.equal((await hiddenCards(p))[3], true);
   await p.close();
 });
+
+test("one-line bars never get taller than a line, even inside stretching parents", { skip }, async () => {
+  const p = await open("/grid");
+  await p.evaluate(() => {
+    const s = document.createElement("div");
+    s.id = "stretch";
+    s.style.cssText = "display:flex;align-items:stretch;height:300px;width:600px";
+    s.innerHTML = '<article id="x1" style="flex:0 0 100px"><h3>Weidel spricht</h3></article><article style="flex:1"><h3>Wetter</h3></article>';
+    document.body.append(s);
+  });
+  await p.waitForTimeout(300);
+  const h = await p.evaluate(() => document.querySelector("#stretch > [data-deafd-placeholder]").getBoundingClientRect().height);
+  assert.ok(h > 0 && h < 60, "bar height " + h);
+  await p.close();
+});

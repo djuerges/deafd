@@ -71,6 +71,14 @@ html:not([data-deafd-ready]) article,
   transition: background 0.15s ease, padding 0.15s ease !important;
 }
 
+/* One-line bars never grow taller than a line, whatever the surrounding layout does
+   (stretching flex/grid parents, aspect-ratio carousels ...). */
+[data-deafd-placeholder="hover"],
+[data-deafd-placeholder="label"] {
+  max-height: 2.8em !important;
+  align-self: flex-start !important;
+}
+
 [data-deafd-placeholder][data-cell="grid"] {
   justify-self: stretch !important;
   align-self: start !important;

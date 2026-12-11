@@ -160,3 +160,22 @@ test("taz-style teaser: the link inside <article class=article-teaser> hides the
   assert.ok(!p.hidden("#b"));
   assert.equal(p.doc.querySelectorAll("#a [data-deafd]").length, 0);
 });
+
+test("spiegel topic header: heading link and 'alle Beiträge' link to the same topic hide as one block", () => {
+  const p = load(`<div id="cluster">
+    <h2><a href="/thema/sachsen_anhalt/" title="AfD-Regierung in Sachsen-Anhalt"><span>AfD-Regierung in Sachsen-Anhalt</span></a></h2>
+    <div><ul><li id="more"><a href="/thema/sachsen_anhalt/" title="AfD-Regierung in Sachsen-Anhalt"><span>alle Beiträge</span></a></li></ul></div>
+  </div>
+  <div id="other"><h2><a href="/thema/wetter/" title="Wetter">Wetter</a></h2><ul><li><a href="/thema/wetter/" title="Wetter">alle Beiträge</a></li></ul></div>`, { settings: { mode: "hide" } });
+  assert.ok(p.hidden("#cluster"));
+  assert.equal(p.doc.querySelectorAll("#cluster [data-deafd]").length, 0, "nothing hidden separately inside");
+  assert.ok(!p.hidden("#other"));
+});
+
+test("links to the same URL far apart are not merged into a huge block", () => {
+  const filler = "<p>" + "Nachrichten ".repeat(80) + "</p>";
+  const p = load(`<main id="m"><div id="t"><a href="/politik/afd-wahl/">Hauptthema</a></div>${filler}
+    <div id="u"><a href="/politik/afd-wahl/">Mehr</a></div></main>`, { settings: { mode: "hide" } });
+  assert.ok(p.hidden("#t") || p.hidden("#t a"));
+  assert.ok(!p.hidden("#m"));
+});

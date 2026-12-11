@@ -572,10 +572,34 @@
     }
   }
 
+  // Several links to the same target that sit close together (a topic heading plus its
+  // "alle Beiträge" link, image link + headline link ...) belong to one block: hide the smallest
+  // small ancestor that holds them all, instead of leaving half of it behind.
+  function groupUp(c) {
+    const a = c.matches("a[href]") ? c : c.querySelector("a[href]") || c.closest("a[href]");
+    if (!a) return c;
+    const href = a.getAttribute("href");
+    if (!href || href.startsWith("#") || href.length < 2) return c;
+    let others;
+    try {
+      others = [...document.querySelectorAll(`a[href="${href.replace(/["\\]/g, "\\$&")}"]`)].filter((x) => x !== a && !c.contains(x));
+    } catch { return c; }
+    let best = null;
+    for (const o of others) {
+      let n = c.parentElement;
+      while (n && !n.contains(o)) n = n.parentElement;
+      if (!n || NEVER.has(n.tagName) || n === document.body || n === document.documentElement) continue;
+      if ((n.textContent || "").length > 600) continue;
+      if (!best || best.contains(n)) best = n;
+    }
+    return best || c;
+  }
+
   function applyHitInner(el, kind) {
     const target = settings.target;
     if (target === "all") {
-      const c = kind === "attr" ? attrContainer(el) : findContainer(el);
+      let c = kind === "attr" ? attrContainer(el) : findContainer(el);
+      if (c) c = groupUp(c);
       if (c && !excluded(c.textContent || "")) hide(c);
       return;
     }
