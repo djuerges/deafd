@@ -28,4 +28,5 @@ jobs:
       - run: npm ci
       # Playwright's Chromium (loads unpacked extensions; branded Chrome 137+ does not)
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: DEBUG=pw:browser npm run test:e2e 2>&1 | grep -iE "extension|error|version|launch|cmd" | cut -c1-600 | head -40; exit ${PIPESTATUS[0]}
+        shell: bash
