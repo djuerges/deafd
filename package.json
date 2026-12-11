@@ -10,7 +10,10 @@
     "build": "node scripts/build.js all",
     "build:chrome": "node scripts/build.js chrome",
     "build:firefox": "node scripts/build.js firefox",
-    "build:safari": "scripts/build-safari.sh"
+    "build:safari": "scripts/build-safari.sh",
+    "publish:chrome": "node scripts/publish.js chrome",
+    "publish:firefox": "node scripts/publish.js firefox",
+    "publish:safari": "node scripts/publish.js safari"
   },
   "devDependencies": {
     "jsdom": "^26.0.0",
