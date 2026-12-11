@@ -9,7 +9,7 @@ function localize() {
 }
 let settings = null;
 let host = "";
-const LISTS = ["keywords", "names", "blockDomains", "blockPaths", "exclusions"];
+const LISTS = DEAFD_LISTS;
 const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
 
 function flash(msg) {
@@ -26,9 +26,9 @@ function save(patch, changed) {
 
 // One-click bundles. A preset is "active" when every one of its fields matches the current settings.
 const PRESETS = {
-  collapse: { target: "all", mode: "placeholder", placeholderInfo: "hover", scope: "headlines", articleOverlay: true },
+  collapse: { target: "all", mode: "placeholder", placeholderInfo: "hover", scope: "headlines", articleOverlay: false },
   strict: { target: "all", mode: "hide", scope: "everything", articleOverlay: true },
-  blur: { target: "all", mode: "blur", scope: "headlines", articleOverlay: true },
+  blur: { target: "all", mode: "blur", scope: "headlines", articleOverlay: false },
   animals: { target: "images", mode: "replace", replacePack: "animals", scope: "headlines" },
   animalPhotos: { target: "images", mode: "replace", replacePack: "online", scope: "headlines" },
   imagesOnly: { target: "images", mode: "hide", scope: "headlines" },
@@ -66,6 +66,12 @@ async function loadCount(tabId) {
   try {
     const res = await chrome.tabs.sendMessage(tabId, { type: "deafd-count" });
     $("count").textContent = res.blocked ? t("count_blocked") : res.count ? t("count_some", String(res.count)) : t("count_none");
+    $("revealAll").hidden = !res.count;
+    $("revealAll").onclick = async () => {
+      await chrome.tabs.sendMessage(tabId, { type: "deafd-reveal-all" });
+      $("count").textContent = t("count_none");
+      $("revealAll").hidden = true;
+    };
   } catch {
     $("count").textContent = t("count_inactive");
   }
@@ -73,7 +79,14 @@ async function loadCount(tabId) {
 
 (async () => {
   localize();
-  settings = await chrome.storage.local.get(DEAFD_DEFAULTS);
+  let stored = await chrome.storage.local.get(null);
+  const mig = deafdMigrate(stored);
+  if (mig.remove.length) {
+    await chrome.storage.local.set(mig.set);
+    await chrome.storage.local.remove(mig.remove);
+    stored = await chrome.storage.local.get(null);
+  }
+  settings = deafdSettings(stored);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
     const u = new URL(tab.url);
@@ -110,11 +123,15 @@ async function loadCount(tabId) {
     save({ disabledSites: e.target.checked ? [...rest, host] : rest });
   };
   $("save").onclick = () => {
-    save(Object.fromEntries(LISTS.map((k) => [k, lines(k)])));
+    const mine = Object.fromEntries(LISTS.map((k) => [k, lines(k)]));
+    chrome.storage.local.set(Object.assign({}, ...LISTS.map((k) => deafdListPatch(k, mine[k]))));
+    chrome.storage.local.remove(LISTS); // legacy full lists
+    settings = { ...settings, ...mine };
     flash(t("status_saved"));
   };
   $("reset").onclick = () => {
-    save(Object.fromEntries(LISTS.map((k) => [k, DEAFD_DEFAULTS[k]])));
+    chrome.storage.local.remove(LISTS.flatMap((k) => [k, k + "Add", k + "Del"]));
+    settings = { ...settings, ...Object.fromEntries(LISTS.map((k) => [k, DEAFD_DEFAULTS[k]])) };
     render();
     flash(t("status_reset"));
   };

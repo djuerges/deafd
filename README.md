@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/djuerges/deafd/actions/workflows/test.yml"><img src="https://github.com/djuerges/deafd/actions/workflows/test.yml/badge.svg" alt="tests"></a>
+</p>
+
+<p align="center">
   <a href="#deutsch">Deutsch</a> · <a href="#english">English</a>
 </p>
 
@@ -14,12 +18,16 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
 
 <table>
   <tr>
-    <td align="center"><b>Vorher</b><br><img src="assets/screenshots/feed-before.de.png" width="400" alt="Nachrichtenseite vorher"></td>
-    <td align="center"><b>Nachher</b><br><img src="assets/screenshots/feed-collapsed.de.png" width="400" alt="Nachrichtenseite mit eingeklappten Treffern"></td>
+    <td align="center"><b>Einklappen</b><br><img src="assets/screenshots/preset-collapse.de.png" width="400" alt="Voreinstellung Einklappen"></td>
+    <td align="center"><b>Strikt</b><br><img src="assets/screenshots/preset-strict.de.png" width="400" alt="Voreinstellung Strikt"></td>
   </tr>
   <tr>
-    <td align="center"><b>Vorschau beim Darüberfahren</b><br><img src="assets/screenshots/hover-preview.de.png" width="400" alt="Schwebende Vorschau der Schlagzeile"></td>
-    <td align="center"><b>Bilder ersetzen</b><br><img src="assets/screenshots/replace-animals.de.png" width="400" alt="Bilder durch Tierzeichnungen ersetzt"></td>
+    <td align="center"><b>Verpixeln</b><br><img src="assets/screenshots/preset-blur.de.png" width="400" alt="Voreinstellung Verpixeln"></td>
+    <td align="center"><b>Tiere</b><br><img src="assets/screenshots/preset-animals.de.png" width="400" alt="Voreinstellung Tiere"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Nur Bilder</b><br><img src="assets/screenshots/preset-imagesOnly.de.png" width="400" alt="Voreinstellung Nur Bilder"></td>
+    <td align="center"><b>Nur Text</b><br><img src="assets/screenshots/preset-textOnly.de.png" width="400" alt="Voreinstellung Nur Text"></td>
   </tr>
 </table>
 
@@ -55,7 +63,7 @@ Alle Optionen im Detail: **[docs/options.de.md](docs/options.de.md)**
 
 - **Stichwörter und Namen** in Seitentext, auch bei nachgeladenen Inhalten (Endlos-Scrollen, Single-Page-Apps). Eigene Listen für Stichwörter, Politiker und Ausnahmen.
 - **Auch ohne Text**: Link-URLs (`/politik/afd-...`), Bilddateinamen, `alt`-/`title`-Texte und CSS-Hintergrundbilder werden geprüft, sodass auch reine Bild-Teaser verschwinden.
-- **Ganze Artikel**: Artikelseiten mit passender Schlagzeile, URL oder Tags werden mit einer Vollbild-Sperre abgedeckt („Trotzdem anzeigen" / „Zurück").
+- **Ganze Artikel** (optional, in „Strikt" an): Artikelseiten mit passender Schlagzeile, URL oder Tags werden mit einer Vollbild-Sperre abgedeckt („Trotzdem anzeigen" / „Zurück").
 - **Sperrlisten**: Domains (Links werden ausgeblendet, Besuch wird blockiert) und URL-Pfade mit `*`-Platzhaltern.
 - **Was blockiert wird**: alles, nur Bilder & Videos oder nur Text.
 - **Wie es aussieht**: eingeklappte Leiste, komplett ausblenden, verpixeln oder Bilder ersetzen (eingebaute Tierzeichnungen offline, optional zufällige Tierfotos online).
@@ -117,12 +125,16 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
 
 <table>
   <tr>
-    <td align="center"><b>Before</b><br><img src="assets/screenshots/feed-before.en.png" width="400" alt="News page before"></td>
-    <td align="center"><b>After</b><br><img src="assets/screenshots/feed-collapsed.en.png" width="400" alt="News page with collapsed matches"></td>
+    <td align="center"><b>Collapse</b><br><img src="assets/screenshots/preset-collapse.en.png" width="400" alt="Preset Collapse"></td>
+    <td align="center"><b>Strict</b><br><img src="assets/screenshots/preset-strict.en.png" width="400" alt="Preset Strict"></td>
   </tr>
   <tr>
-    <td align="center"><b>Hover preview</b><br><img src="assets/screenshots/hover-preview.en.png" width="400" alt="Floating headline preview"></td>
-    <td align="center"><b>Replace pictures</b><br><img src="assets/screenshots/replace-animals.en.png" width="400" alt="Pictures replaced by animal drawings"></td>
+    <td align="center"><b>Blur</b><br><img src="assets/screenshots/preset-blur.en.png" width="400" alt="Preset Blur"></td>
+    <td align="center"><b>Animals</b><br><img src="assets/screenshots/preset-animals.en.png" width="400" alt="Preset Animals"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Images only</b><br><img src="assets/screenshots/preset-imagesOnly.en.png" width="400" alt="Preset Images only"></td>
+    <td align="center"><b>Text only</b><br><img src="assets/screenshots/preset-textOnly.en.png" width="400" alt="Preset Text only"></td>
   </tr>
 </table>
 
@@ -158,7 +170,7 @@ All options in detail: **[docs/options.md](docs/options.md)**
 
 - **Keywords and names** in page text, including content loaded later (infinite scroll, SPAs). Editable lists for keywords, politicians and exceptions.
 - **Beyond text**: link URL slugs (`/politik/afd-...`), image file names, `alt`/`title` text and CSS background pictures are matched too, so image-only teasers disappear as well.
-- **Whole articles**: article pages with a matching headline, URL or tags get a full-page block ("Show anyway" / "Go back").
+- **Whole articles** (optional, on in "Strict"): article pages with a matching headline, URL or tags get a full-page block ("Show anyway" / "Go back").
 - **Block lists**: domains (links hidden, visits blocked) and URL path patterns with `*` wildcards.
 - **What gets blocked**: everything, images & videos only, or text only.
 - **How it looks**: collapse bar, hide completely, blur, or replace pictures (built-in animal drawings offline, optionally random animal photos online).

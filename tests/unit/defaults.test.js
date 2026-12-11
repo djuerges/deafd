@@ -73,7 +73,7 @@ test("settings never use chrome.storage.sync (default lists exceed its 8KB item 
   const fs = require("fs");
   const path = require("path");
   const dir = path.join(__dirname, "..", "..", "extension");
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js"))) {
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js") && x !== "background.js")) {
     assert.ok(!/storage\.sync/.test(fs.readFileSync(path.join(dir, f), "utf8")), f);
   }
   const size = JSON.stringify(D.names).length;
@@ -126,5 +126,73 @@ test("popup preset list and PRESETS stay in sync (incl. blur)", () => {
   const src = fs.readFileSync(path.join(root, "popup.js"), "utf8");
   const presets = new Function(DEFAULTS_SRC + "; " + src.slice(src.indexOf("const PRESETS"), src.indexOf("const activePreset")) + "; return PRESETS;")();
   assert.deepEqual(opts.sort(), Object.keys(presets).sort());
-  assert.deepEqual(presets.blur, { target: "all", mode: "blur", scope: "headlines", articleOverlay: true });
+  assert.deepEqual(presets.blur, { target: "all", mode: "blur", scope: "headlines", articleOverlay: false });
+});
+
+test("list storage: only the user's changes are stored; new defaults still reach everyone", () => {
+  const api = new Function(DEFAULTS_SRC + "; return { deafdSettings, deafdListPatch, deafdMigrate, DEAFD_DEFAULTS };")();
+  const { deafdSettings, deafdListPatch, deafdMigrate } = api;
+  // nothing stored -> pure defaults
+  assert.deepEqual(deafdSettings({}).names, D.names);
+  assert.equal(deafdSettings({}).mode, "placeholder");
+  // user adds one and removes one shipped name
+  const mine = D.names.filter((n) => n !== "Weidel").concat("Kuchenrezept");
+  const patch = deafdListPatch("names", mine);
+  assert.deepEqual(patch.namesAdd, ["Kuchenrezept"]);
+  assert.deepEqual(patch.namesDel, ["Weidel"]);
+  const eff = deafdSettings(patch);
+  assert.ok(eff.names.includes("Kuchenrezept") && !eff.names.includes("Weidel") && eff.names.includes("Gauland"));
+  assert.ok(!("namesAdd" in eff) && !("namesDel" in eff));
+  // a name shipped in a LATER release appears for a user who saved their list earlier
+  const later = deafdSettings({ ...patch, namesDel: patch.namesDel.concat("Gauland") });
+  assert.ok(!later.names.includes("Gauland"));
+  // simulate a newer default list: user delta applied on top of a bigger default list
+  const bigger = new Function(DEFAULTS_SRC.replace('names: [', 'names: [\n    "Neuer Politiker",') + "; return deafdSettings;")();
+  assert.ok(bigger(patch).names.includes("Neuer Politiker"), "new default reaches users who customised the list");
+  // duplicates and ordering
+  assert.equal(new Set(eff.names).size, eff.names.length);
+  // legacy full list is honoured and migrates to the delta format
+  const legacy = { keywords: ["AfD", "Eigenes Wort"] };
+  assert.deepEqual(deafdSettings(legacy).keywords, ["AfD", "Eigenes Wort"]);
+  const mig = deafdMigrate(legacy);
+  assert.deepEqual(mig.remove, ["keywords"]);
+  assert.deepEqual(mig.set.keywordsAdd, ["Eigenes Wort"]);
+  assert.ok(mig.set.keywordsDel.includes("AFD"));
+  assert.deepEqual(new Set(deafdSettings(mig.set).keywords), new Set(["AfD", "Eigenes Wort"]));
+  assert.deepEqual(deafdMigrate({}), { set: {}, remove: [] });
+});
+
+test("background: moves old sync settings to local and converts legacy lists once", async () => {
+  const fs = require("fs");
+  const path = require("path");
+  const vm = require("vm");
+  const dir = path.join(__dirname, "..", "..", "extension");
+  const mk = (init) => {
+    const data = { ...init };
+    return {
+      data,
+      area: {
+        get: async () => ({ ...data }),
+        set: async (o) => void Object.assign(data, o),
+        remove: async (ks) => void [].concat(ks).forEach((k) => delete data[k]),
+        clear: async () => void Object.keys(data).forEach((k) => delete data[k]),
+      },
+    };
+  };
+  const sync = mk({ mode: "blur", keywords: ["AfD", "Eigenes Wort"] });
+  const local = mk({ target: "images" });
+  let installed;
+  const ctx = vm.createContext({
+    chrome: { storage: { sync: sync.area, local: local.area }, runtime: { onInstalled: { addListener: (f) => (installed = f) } } },
+    importScripts: (f) => vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx),
+    console,
+  });
+  vm.runInContext(fs.readFileSync(path.join(dir, "background.js"), "utf8"), ctx);
+  await installed();
+  assert.equal(JSON.stringify(sync.data), "{}", "sync emptied");
+  assert.equal(local.data.mode, "blur");
+  assert.equal(local.data.target, "images", "existing local value wins / is kept");
+  assert.ok(!("keywords" in local.data), "legacy full list removed");
+  assert.deepEqual([...local.data.keywordsAdd], ["Eigenes Wort"]);
+  assert.ok(local.data.keywordsDel.includes("AFD"));
 });

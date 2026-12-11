@@ -37,7 +37,8 @@
 
   const OV = "data-deafd-overlay";
   const POP = "data-deafd-pop";
-  const SKIP = `[${PH}],[${OV}],[${POP}]`;
+  const TAG = "data-deafd-tag";
+  const SKIP = `[${PH}],[${OV}],[${POP}],[${TAG}]`;
   const ATTR_SEL = "a[href], img, [title], [aria-label]";
 
   const HEADLINE_LIKE = [
@@ -394,9 +395,23 @@
           e.preventDefault();
           e.stopPropagation();
           reveal(el, null);
+          tag.remove();
         },
         { capture: true }
       );
+      // blurred content can be unrecognisable: a centred label (sibling, so the blur does not touch it)
+      const tag = document.createElement("div");
+      tag.setAttribute(TAG, "");
+      const pill = document.createElement("span");
+      pill.textContent = t("blur_tag");
+      tag.append(pill);
+      const place = () => {
+        if (!tag.isConnected) return;
+        tag.style.cssText = `left:${el.offsetLeft}px !important;top:${el.offsetTop}px !important;width:${el.offsetWidth}px !important;height:${el.offsetHeight}px !important;`;
+      };
+      el.after(tag);
+      place();
+      if (window.ResizeObserver) { tag._ro = new ResizeObserver(() => { if (el.getAttribute(ATTR) !== "blur") tag.remove(); else place(); }); tag._ro.observe(el); }
     }
   }
 
@@ -613,7 +628,7 @@
       return;
     }
     if (target === "images") {
-      let c = el.closest(CARD_ALL);
+      let c = cardOf(el);
       if (!c || NEVER.has(c.tagName) || (c.textContent || "").length > 4000) c = el;
       if (excluded(c.textContent || "")) return;
       hideMedia(c);
@@ -838,7 +853,7 @@
       } else {
         for (const n of m.addedNodes) {
           if (n.nodeType === Node.ELEMENT_NODE) {
-            if (!n.hasAttribute(PH) && !n.hasAttribute(OV) && !n.hasAttribute(POP)) elements.add(n);
+            if (!n.hasAttribute(PH) && !n.hasAttribute(OV) && !n.hasAttribute(POP) && !n.hasAttribute(TAG)) elements.add(n);
           } else if (n.nodeType === Node.TEXT_NODE) {
             texts.add(n);
           }
@@ -869,7 +884,7 @@
   }
 
   function reset() {
-    document.querySelectorAll(`[${PH}]`).forEach((n) => n.remove());
+    document.querySelectorAll(`[${PH}],[${TAG}]`).forEach((n) => { if (n._ro) n._ro.disconnect(); n.remove(); });
     document.querySelectorAll("[data-deafd-rep]").forEach((n) => n.remove());
     document.querySelectorAll("[data-deafd-bg]").forEach(restoreBg);
     document.querySelectorAll('img[data-deafd="replace"]').forEach(restoreImg);
@@ -909,12 +924,18 @@
   chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
     if (msg && msg.type === "deafd-count") {
       respond({ count: document.querySelectorAll(`[${ATTR}]`).length + (overlay ? 1 : 0), blocked: !!overlay });
+    } else if (msg && msg.type === "deafd-reveal-all") {
+      // show everything until the page is reloaded or a setting changes
+      hidePop();
+      stopObserver();
+      reset();
+      respond({ ok: true });
     }
   });
 
   function load() {
-    chrome.storage.local.get(DEAFD_DEFAULTS, (s) => {
-      settings = s;
+    chrome.storage.local.get(null, (stored) => {
+      settings = deafdSettings(stored);
       if (document.documentElement) {
         apply();
         document.documentElement.setAttribute("data-deafd-ready", "");

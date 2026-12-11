@@ -20,8 +20,10 @@ One click switches several options at once. If you change a single option afterw
 
 - **Enabled**: master switch.
 - **Disable on** (the current site): turns the extension off for one site, e.g. a site where you research the topic.
-- **Hide whole articles**: article pages whose headline, URL or (scope "Any mention") tags match are covered by a full-page screen with "Go back" and "Show anyway".
+- **Hide whole articles** (off by default; the "Strict" preset switches it on): article pages whose headline, URL or (scope "Any mention") tags match are covered by a full-page screen with "Go back" and "Show anyway".
 - **Match link URLs, images, alt text**: also looks at link URLs (`/politik/afd-...`), image file names, `alt`, `title` and `aria-label`. Without it only visible text counts (blocked domains and paths still work).
+
+- **Reveal everything on this page**: button under the hidden-counter in the popup. Shows all hidden items of the current tab until you reload it; settings stay untouched.
 
 ## Block
 

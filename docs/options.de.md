@@ -20,8 +20,10 @@ Ein Klick stellt mehrere Optionen auf einmal um. Wer danach eine einzelne Option
 
 - **Aktiviert**: Hauptschalter.
 - **Deaktivieren auf** (aktuelle Seite): schaltet die Erweiterung für eine Seite ab, z. B. wenn du dort zum Thema recherchierst.
-- **Ganze Artikel ausblenden**: Artikelseiten, deren Schlagzeile, URL oder (Treffer in „Jeder Erwähnung") Schlagwörter passen, werden von einer Vollbild-Sperre mit „Zurück" und „Trotzdem anzeigen" verdeckt.
+- **Ganze Artikel ausblenden** (standardmäßig aus; die Voreinstellung „Strikt" schaltet es ein): Artikelseiten, deren Schlagzeile, URL oder (Treffer in „Jeder Erwähnung") Schlagwörter passen, werden von einer Vollbild-Sperre mit „Zurück" und „Trotzdem anzeigen" verdeckt.
 - **Link-URLs, Bilder, Alt-Texte prüfen**: prüft auch Link-URLs (`/politik/afd-...`), Bilddateinamen sowie `alt`, `title` und `aria-label`. Ohne diese Option zählt nur sichtbarer Text (gesperrte Domains und Pfade wirken weiterhin).
+
+- **Auf dieser Seite alles anzeigen**: Knopf unter dem Zähler im Popup. Zeigt alles Ausgeblendete im aktuellen Tab, bis du neu lädst; die Einstellungen bleiben unverändert.
 
 ## Blockieren
 

@@ -235,5 +235,11 @@
   },
   "ph_click": {
     "message": "Zum Anzeigen klicken"
+  },
+  "reveal_all": {
+    "message": "Auf dieser Seite alles anzeigen"
+  },
+  "blur_tag": {
+    "message": "Zum Entpixeln klicken"
   }
 }

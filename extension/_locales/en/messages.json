@@ -235,5 +235,11 @@
   },
   "ph_click": {
     "message": "Click to show"
+  },
+  "reveal_all": {
+    "message": "Reveal everything on this page"
+  },
+  "blur_tag": {
+    "message": "Click to unblur"
   }
 }

@@ -47,7 +47,7 @@ test("blocked path on current page shows the overlay on article pages", () => {
   const p = load("<article><h1>Wetter</h1></article>", {
     url: "https://www.example.de/thema/afd/neu",
     head: '<meta property="og:type" content="article">',
-    settings: { blockPaths: ["/thema/afd"] },
+    settings: { blockPaths: ["/thema/afd"], articleOverlay: true },
   });
   assert.ok(p.overlay());
 });

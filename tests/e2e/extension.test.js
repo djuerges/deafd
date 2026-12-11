@@ -10,17 +10,7 @@ const { createServer } = require("../../scripts/dev-server");
 
 const EXT = path.join(__dirname, "..", "..", "extension");
 
-function findChrome() {
-  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
-  const base = path.join(os.homedir(), "Library/Caches/ms-playwright");
-  if (!fs.existsSync(base)) return null;
-  const dirs = fs.readdirSync(base).filter((d) => d.startsWith("chromium-")).sort();
-  for (const d of dirs.reverse()) {
-    const bin = path.join(base, d, "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing");
-    if (fs.existsSync(bin)) return bin;
-  }
-  return null;
-}
+const { findChrome } = require("../../scripts/chrome-path");
 
 // unpacked extension id = first 32 hex chars of sha256(path), 0-f mapped to a-p
 const extId = [...crypto.createHash("sha256").update(EXT).digest("hex").slice(0, 32)]
@@ -170,6 +160,7 @@ test("online pack: random animal photos are linked (stubbed network), fall back 
 });
 
 test("article overlay: headline match, URL-only match, clean article", { skip }, async () => {
+  await setSettings({ articleOverlay: true });
   const a = await open("/article-afd");
   assert.ok(await a.locator("[data-deafd-overlay]").isVisible());
   await a.close();
@@ -182,6 +173,7 @@ test("article overlay: headline match, URL-only match, clean article", { skip },
 });
 
 test("article overlay: 'Show anyway' reveals the page", { skip }, async () => {
+  await setSettings({ articleOverlay: true });
   const p = await open("/article-afd");
   await p.locator("[data-deafd-overlay] button", { hasText: "Show anyway" }).click();
   assert.equal(await p.locator("[data-deafd-overlay]").count(), 0);
@@ -413,5 +405,129 @@ test("popup: blur preset blurs matching cards and keeps them in place", { skip }
   assert.equal(await p.locator("[data-deafd-placeholder]").count(), 0);
   const filter = await p.evaluate(() => getComputedStyle(document.querySelector("article[data-deafd=blur]")).filter);
   assert.match(filter, /blur/);
+  // a centred, unblurred label sits over each blurred card and disappears on click
+  const tag = await p.evaluate(() => {
+    const a = document.querySelector("article[data-deafd=blur]");
+    const t = a.nextElementSibling;
+    const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect();
+    return { isTag: t.hasAttribute("data-deafd-tag"), text: t.textContent, dx: Math.abs(ra.left + ra.width / 2 - (rt.left + rt.width / 2)), dy: Math.abs(ra.top + ra.height / 2 - (rt.top + rt.height / 2)), filter: getComputedStyle(t).filter };
+  });
+  assert.equal(tag.isTag, true);
+  assert.match(tag.text, /unblur|Entpixeln/);
+  assert.ok(tag.dx < 3 && tag.dy < 3, JSON.stringify(tag));
+  assert.equal(tag.filter, "none");
+  await p.locator("article[data-deafd=blur]").first().click({ position: { x: 5, y: 5 } });
+  assert.equal(await p.locator("[data-deafd-tag]").count(), (await p.locator("article[data-deafd=blur]").count()));
+  await p.close();
+});
+
+// ---- real-markup fixtures (structure copied from zeit.de, taz.de, spiegel.de) -------------------
+const siteInfo = (p) =>
+  p.evaluate(() => {
+    const tall = [...document.querySelectorAll("[data-deafd-placeholder]")].filter((b) => b.getBoundingClientRect().height > 60).length;
+    return {
+      bars: document.querySelectorAll("[data-deafd-placeholder]").length,
+      tallBars: tall,
+      hiddenCards: [...document.querySelectorAll("article")].map((a) => !!a.closest("[data-deafd]")),
+      strayInside: document.querySelectorAll("article [data-deafd]").length,
+    };
+  });
+
+test("zeit.de layout: every teaser part resolves to one card, one bar per card", { skip }, async () => {
+  const p = await open("/site/zeit");
+  const m = await siteInfo(p);
+  // 3 AfD carousel slides + 1 wide video teaser hidden; neutral carousel slide + neutral wide stay
+  assert.deepEqual(m.hiddenCards, [true, true, true, false, true, false]);
+  assert.equal(m.strayInside, 0, "no parts of a hidden card are hidden separately");
+  assert.equal(m.bars, 4);
+  assert.equal(m.tallBars, 0, "no blob-shaped bars");
+  await p.close();
+});
+
+test("zeit.de layout, images only: pictures of matching teasers go, text stays", { skip }, async () => {
+  await setSettings({ target: "images", mode: "hide" });
+  const p = await open("/site/zeit");
+  const r = await p.evaluate(() => ({
+    pics: [...document.querySelectorAll("#car article")].map((a) => getComputedStyle(a.querySelector("picture")).display === "none"),
+    heads: [...document.querySelectorAll("#car article h3")].map((h) => h.getBoundingClientRect().height > 0),
+    wide: getComputedStyle(document.querySelector("#wide picture")).display === "none",
+    wideOk: getComputedStyle(document.querySelector("#wide-ok picture")).display === "none",
+  }));
+  assert.deepEqual(r.pics, [true, true, true, false]);
+  assert.ok(r.heads.every(Boolean), "headlines stay visible");
+  assert.equal(r.wide, true);
+  assert.equal(r.wideOk, false);
+  await p.close();
+});
+
+test("taz.de layout: article teasers are the cards; cells keep their place; neutral card untouched", { skip }, async () => {
+  const p = await open("/site/taz");
+  const m = await siteInfo(p);
+  assert.deepEqual(m.hiddenCards, [true, true, true, true, false]);
+  assert.equal(m.strayInside, 0);
+  assert.equal(m.bars, 4, "adjacent cells are not merged");
+  assert.equal(m.tallBars, 0);
+  const sep = await p.evaluate(() => [...document.querySelectorAll("#s > [data-deafd-placeholder]")].map((b) => Math.round(b.getBoundingClientRect().left)));
+  assert.ok(new Set(sep).size >= 2, "bars sit in different columns, like the cards did");
+  await p.close();
+});
+
+test("spiegel.de layout: topic heading and its 'alle Beiträge' link collapse as one block", { skip }, async () => {
+  const p = await open("/site/spiegel");
+  const r = await p.evaluate(() => ({
+    clusterHidden: !!document.getElementById("cluster").closest("[data-deafd]"),
+    inside: document.querySelectorAll("#cluster [data-deafd]").length,
+    okHidden: !!document.getElementById("ok-cluster").closest("[data-deafd]") || document.querySelectorAll("#ok-cluster [data-deafd]").length > 0,
+    bars: document.querySelectorAll("[data-deafd-placeholder]").length,
+  }));
+  assert.equal(r.clusterHidden, true);
+  assert.equal(r.inside, 0);
+  assert.equal(r.okHidden, false);
+  assert.equal(r.bars, 1);
+  await p.close();
+});
+
+test("saving a list stores only the user's changes", { skip }, async () => {
+  const pop = await popup();
+  await pop.locator("summary", { hasText: "Politician names" }).click();
+  const names = await pop.inputValue("#names");
+  await pop.fill("#names", names.replace(/^Weidel$/m, "") + "\nEigenerName");
+  await pop.click("#save");
+  const stored = await pop.evaluate(() => chrome.storage.local.get(null));
+  assert.deepEqual(stored.namesAdd, ["Eigener" + "Name"]);
+  assert.ok(stored.namesDel.includes("Weidel"));
+  assert.ok(!("names" in stored), "no full copy of the shipped list");
+  await pop.close();
+});
+
+test("popup 'reveal everything' shows all hidden items of the tab", { skip }, async () => {
+  const p = await open("/");
+  await p.waitForTimeout(500);
+  assert.ok(await p.evaluate(() => document.querySelectorAll("[data-deafd]").length) > 0);
+  const pop = await popup();
+  // no "tabs" permission: ask every tab, only content-script tabs answer
+  const res = await pop.evaluate(async () => {
+    const tabs = await chrome.tabs.query({});
+    const out = await Promise.all(tabs.map((t) => chrome.tabs.sendMessage(t.id, { type: "deafd-reveal-all" }).catch(() => null)));
+    return out.find(Boolean);
+  });
+  assert.equal(res.ok, true);
+  await p.waitForTimeout(300);
+  const left = await p.evaluate(() => ({ hidden: document.querySelectorAll("[data-deafd]").length, bars: document.querySelectorAll("[data-deafd-placeholder]").length }));
+  assert.deepEqual(left, { hidden: 0, bars: 0 });
+  await pop.close();
+  await p.close();
+});
+
+test("performance: 3000 cards are processed in a few seconds without freezing the page", { skip }, async () => {
+  const p = await ctx.newPage();
+  const t0 = Date.now();
+  await p.goto(base + "/big");
+  await p.waitForFunction(() => document.documentElement.hasAttribute("data-deafd-ready"), null, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelectorAll("[data-deafd]").length >= 300, null, { timeout: 15000 });
+  const ms = Date.now() - t0;
+  const hidden = await p.evaluate(() => document.querySelectorAll("[data-deafd]").length);
+  assert.ok(hidden >= 300 && hidden < 400, `hidden ${hidden}`);
+  assert.ok(ms < 8000, `took ${ms}ms`);
   await p.close();
 });

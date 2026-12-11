@@ -1,7 +1,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { load } = require("./helpers");
 
+const { load: baseLoad } = require("./helpers");
+// the full-page block is opt-in (default off), so overlay tests switch it on
+const load = (body, o = {}) => baseLoad(body, { ...o, settings: { articleOverlay: true, ...(o.settings || {}) } });
 const ART = '<meta property="og:type" content="article">';
 
 test("headline match on an article page shows the overlay and locks scroll", () => {

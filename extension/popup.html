@@ -22,6 +22,8 @@
     .brand::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
       background: linear-gradient(90deg,#f0423a,#f7941d,#f6d51f,#4cb944,#2eb7e6,#3b6fe0,#8a46c6); }
     .logo { height: 52px; width: auto; display: block; margin-top: 4px; }
+    #revealAll { display: block; width: 100%; margin: -4px 0 12px; }
+    #revealAll[hidden] { display: none; }
     .count { margin: 10px 2px 12px; color: var(--muted); font-size: 12px; text-align: center; }
 
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; margin-bottom: 12px; }
@@ -72,6 +74,7 @@
     <img class="logo" src="icons/logo.png" alt="DeAfD">
   </header>
   <div class="count" id="count">&nbsp;</div>
+  <button id="revealAll" data-i18n="reveal_all" hidden></button>
 
   <div class="preset">
     <label class="row"><span data-i18n="popup_preset"></span>

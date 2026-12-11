@@ -1,7 +1,7 @@
 {
   "name": "deafd",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "DeAfD Chrome extension (dev tooling and tests only)",
   "scripts": {
     "test": "node --test tests/unit/*.test.js",

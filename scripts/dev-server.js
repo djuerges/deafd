@@ -13,6 +13,7 @@ function route(url) {
   if (p === "/") return "test.html";
   if (p === "/demo") return "demo.html";
   if (p === "/grid") return "grid.html";
+  if (p.startsWith("/site/")) return "sites/" + p.slice(6).replace(/[^a-z]/g, "") + ".html";
   if (p === "/en/demo") return "demo-en.html";
   if (p === "/en/article-afd") return "article-afd-en.html";
   if (p.startsWith("/politik/")) return "article-slug.html";
@@ -36,6 +37,12 @@ function createServer() {
       const label = decodeURIComponent(req.url.slice(5)).replace(/\.svg$/, "").replace(/[<>&"]/g, "");
       res.setHeader("content-type", "image/svg+xml");
       return res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280"><rect width="480" height="280" fill="#7a8fa6"/><text x="24" y="150" fill="#fff" font-size="28" font-family="sans-serif">${label}</text></svg>`);
+    }
+    if (req.url.split("?")[0] === "/big") {
+      // long feed for the performance check: 3000 cards, every 10th mentions the AfD
+      const cards = Array.from({ length: 3000 }, (_, i) => `<article class="teaser"><a href="/n/${i}"><h3>${i % 10 === 0 ? "AfD fordert Neuwahlen " : "Wetter und Verkehr "}${i}</h3></a><p>Kurzer Text zu Meldung ${i}.</p></article>`).join("");
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      return res.end(`<!doctype html><meta charset=utf-8><title>big</title><body><main>${cards}</main>`);
     }
     const name = route(req.url);
     if (!name) { res.statusCode = 404; return res.end("not found"); }

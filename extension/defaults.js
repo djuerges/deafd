@@ -19,7 +19,7 @@ const DEAFD_DEFAULTS = {
   scope: "headlines",
   disabledSites: [],
   // Hide whole article pages whose headline / URL / tags match
-  articleOverlay: true,
+  articleOverlay: false,
   // Also match link URLs (slugs), image file names, alt/title/aria-label
   matchAttributes: true,
   // Official party / parliamentary group / youth sites (checked to exist). Links to these (and subdomains) are hidden; visiting them shows the full-page block
@@ -765,4 +765,50 @@ function deafdDependencies(s, changed) {
   if (changed === "mode" && s.mode === "replace" && s.target !== "images") patch.target = "images";
   if (changed === "target" && s.target !== "images" && s.mode === "replace") patch.mode = "placeholder";
   return patch;
+}
+
+// ---- Storage model for the lists ------------------------------------------------------------
+// The shipped defaults can grow with every release, so the lists are NOT stored in full. Per list
+// the user's changes are kept: `<list>Add` (own entries) and `<list>Del` (shipped entries the user
+// removed). The effective list is defaults - Del + Add, so new defaults reach everyone.
+// A legacy full list stored under `<list>` (older versions) is still honoured until migrated.
+const DEAFD_LISTS = ["keywords", "names", "blockDomains", "blockPaths", "exclusions"];
+
+function deafdSettings(stored) {
+  stored = stored || {};
+  const s = { ...DEAFD_DEFAULTS, ...stored };
+  for (const k of DEAFD_LISTS) {
+    if (Array.isArray(stored[k])) {
+      s[k] = stored[k];
+    } else {
+      const del = new Set(stored[k + "Del"] || []);
+      const base = DEAFD_DEFAULTS[k].filter((x) => !del.has(x));
+      const have = new Set(base);
+      s[k] = base.concat((stored[k + "Add"] || []).filter((x) => !have.has(x)));
+    }
+    delete s[k + "Add"];
+    delete s[k + "Del"];
+  }
+  return s;
+}
+
+// The two storage keys that represent `lines` as the user's version of list `k`.
+function deafdListPatch(k, lines) {
+  const defs = DEAFD_DEFAULTS[k];
+  const have = new Set(lines);
+  const shipped = new Set(defs);
+  return { [k + "Add"]: [...new Set(lines.filter((x) => !shipped.has(x)))], [k + "Del"]: defs.filter((x) => !have.has(x)) };
+}
+
+// Converts legacy full lists to the delta format: { set, remove } for chrome.storage.local.
+function deafdMigrate(stored) {
+  const set = {};
+  const remove = [];
+  for (const k of DEAFD_LISTS) {
+    if (stored && Array.isArray(stored[k])) {
+      Object.assign(set, deafdListPatch(k, stored[k]));
+      remove.push(k);
+    }
+  }
+  return { set, remove };
 }

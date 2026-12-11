@@ -47,7 +47,7 @@ test("a placeholder is not re-scanned into more placeholders", async () => {
 });
 
 test("single-page navigation: overlay follows the URL", async () => {
-  const p = load("<article><h1>AfD</h1></article>", { head: '<meta property="og:type" content="article">', url: "https://www.example.de/a" });
+  const p = load("<article><h1>AfD</h1></article>", { head: '<meta property="og:type" content="article">', url: "https://www.example.de/a", settings: { articleOverlay: true } });
   assert.ok(p.overlay());
   // client-side route change to a harmless article
   p.w.history.pushState({}, "", "/b");

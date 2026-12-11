@@ -47,6 +47,29 @@ html:not([data-deafd-ready]) article,
   user-select: none !important;
 }
 
+[data-deafd-tag] {
+  all: initial !important;
+  position: absolute !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  z-index: 2147483000 !important;
+  font: 600 13px/1.2 system-ui, sans-serif !important;
+  color: #fff !important;
+  text-align: center !important;
+}
+
+[data-deafd-tag] > span {
+  all: unset !important;
+  background: rgba(24, 26, 32, 0.82) !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  font: 600 13px/1.2 system-ui, sans-serif !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
 [data-deafd-placeholder] {
   all: initial !important;
   display: flex !important;
