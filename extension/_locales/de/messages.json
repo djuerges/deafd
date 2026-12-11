@@ -1,0 +1,225 @@
+{
+  "ext_name": {
+    "message": "DeAfD"
+  },
+  "ext_description": {
+    "message": "Blendet AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare) auf den Seiten aus, die du besuchst. Alles läuft lokal."
+  },
+  "popup_preset": {
+    "message": "Voreinstellung"
+  },
+  "preset_collapse": {
+    "message": "Einklappen, Schlagzeile beim Darüberfahren"
+  },
+  "preset_strict": {
+    "message": "Strikt: alles ausblenden"
+  },
+  "preset_animals": {
+    "message": "Bilder → süße Tiere (eingebaute Zeichnungen)"
+  },
+  "preset_animalPhotos": {
+    "message": "Bilder → zufällige Tierfotos (online)"
+  },
+  "preset_imagesOnly": {
+    "message": "Nur Bilder ausblenden"
+  },
+  "preset_textOnly": {
+    "message": "Nur Text"
+  },
+  "preset_custom": {
+    "message": "Benutzerdefiniert"
+  },
+  "preset_hint": {
+    "message": "Fertige Kombinationen der Optionen darunter. Wer eine Option ändert, landet bei \"Benutzerdefiniert\"."
+  },
+  "enabled": {
+    "message": "Aktiviert"
+  },
+  "disable_on": {
+    "message": "Deaktivieren auf"
+  },
+  "this_site": {
+    "message": "dieser Seite"
+  },
+  "block": {
+    "message": "Blockieren"
+  },
+  "target_all": {
+    "message": "Alles (Text + Bilder)"
+  },
+  "target_images": {
+    "message": "Nur Bilder & Videos"
+  },
+  "target_text": {
+    "message": "Nur Text"
+  },
+  "when_found": {
+    "message": "Bei Treffer"
+  },
+  "mode_placeholder": {
+    "message": "Einklappen (Klick zum Anzeigen)"
+  },
+  "mode_hide": {
+    "message": "Komplett ausblenden (ohne Spur)"
+  },
+  "mode_blur": {
+    "message": "Verpixeln (Klick zum Anzeigen)"
+  },
+  "mode_replace": {
+    "message": "Bilder ersetzen"
+  },
+  "collapse_shows": {
+    "message": "Die eingeklappte Leiste zeigt"
+  },
+  "info_hover": {
+    "message": "Schlagzeile beim Darüberfahren"
+  },
+  "info_headline": {
+    "message": "Schlagzeile immer"
+  },
+  "info_label": {
+    "message": "Nur Hinweis"
+  },
+  "info_minimal": {
+    "message": "Nur dünne Linie"
+  },
+  "replace_with": {
+    "message": "Ersetzen durch"
+  },
+  "pack_animals": {
+    "message": "Süße Tiere (eingebaute Zeichnungen)"
+  },
+  "pack_online": {
+    "message": "Zufällige Tierfotos (online)"
+  },
+  "pack_hint": {
+    "message": "Alles, was kein Bild ist, wird stattdessen eingeklappt. \"Online\" lädt Fotos von placedog.net, cataas.com und placebear.com: Diese Seiten sehen deine IP-Adresse, aber nicht die Seite, auf der du bist."
+  },
+  "match": {
+    "message": "Treffer in"
+  },
+  "scope_headlines": {
+    "message": "Schlagzeilen & Titeln"
+  },
+  "scope_everything": {
+    "message": "Jeder Erwähnung"
+  },
+  "hide_articles": {
+    "message": "Ganze Artikel ausblenden"
+  },
+  "match_attrs": {
+    "message": "Link-URLs, Bilder, Alt-Texte prüfen"
+  },
+  "keywords": {
+    "message": "Stichwörter"
+  },
+  "keywords_hint": {
+    "message": "Eines pro Zeile. Begriffe wie \"AfD\" unterscheiden Groß- und Kleinschreibung."
+  },
+  "names": {
+    "message": "Namen von Politikern"
+  },
+  "names_hint": {
+    "message": "Personen, die oft ohne Parteinamen erwähnt werden. Eine pro Zeile."
+  },
+  "block_domains": {
+    "message": "Gesperrte Domains"
+  },
+  "block_domains_hint": {
+    "message": "Links auf diese Seiten werden ausgeblendet, ein Besuch wird blockiert. z. B. example.com"
+  },
+  "block_paths": {
+    "message": "Gesperrte URL-Pfade"
+  },
+  "block_paths_hint": {
+    "message": "Links mit diesem Teil im Pfad werden ausgeblendet. \"*\" = Platzhalter. z. B. /thema/afd"
+  },
+  "exclusions": {
+    "message": "Ausnahmen"
+  },
+  "exclusions_hint": {
+    "message": "Nie etwas ausblenden, das auch einen dieser Begriffe enthält."
+  },
+  "save_lists": {
+    "message": "Listen speichern"
+  },
+  "reset_defaults": {
+    "message": "Auf Standard zurücksetzen"
+  },
+  "open_full_tab": {
+    "message": "In eigenem Tab öffnen"
+  },
+  "status_saved": {
+    "message": "Gespeichert"
+  },
+  "status_reset": {
+    "message": "Zurückgesetzt"
+  },
+  "count_blocked": {
+    "message": "Diese Seite ist blockiert"
+  },
+  "count_some": {
+    "message": "$COUNT$ Element(e) auf dieser Seite ausgeblendet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "count_none": {
+    "message": "Auf dieser Seite wurde nichts ausgeblendet"
+  },
+  "count_inactive": {
+    "message": "Auf dieser Seite nicht aktiv"
+  },
+  "ph_label": {
+    "message": "AfD-Inhalt ausgeblendet"
+  },
+  "ph_show": {
+    "message": "Anzeigen"
+  },
+  "ph_image": {
+    "message": "Bild"
+  },
+  "ov_title": {
+    "message": "AfD-Inhalt ausgeblendet"
+  },
+  "ov_block_site": {
+    "message": "Seite steht auf deiner Sperrliste"
+  },
+  "ov_block_url": {
+    "message": "URL steht auf deiner Sperrliste"
+  },
+  "ov_headline": {
+    "message": "Schlagzeile passt"
+  },
+  "ov_url": {
+    "message": "URL passt"
+  },
+  "ov_tags": {
+    "message": "Schlagwörter passen"
+  },
+  "ov_back": {
+    "message": "Zurück"
+  },
+  "ov_show": {
+    "message": "Trotzdem anzeigen"
+  },
+  "sec_behavior": {
+    "message": "Was passieren soll"
+  },
+  "sec_matching": {
+    "message": "Was als Treffer zählt"
+  },
+  "sec_lists": {
+    "message": "Listen"
+  },
+  "ph_label_n": {
+    "message": "$COUNT$ Inhalte ausgeblendet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}

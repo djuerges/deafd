@@ -1,6 +1,8 @@
 (() => {
   "use strict";
 
+  const t = (key, sub) => (chrome.i18n && chrome.i18n.getMessage(key, sub)) || key;
+
   const ATTR = "data-deafd";
   const SHOWN = "data-deafd-shown";
   const PH = "data-deafd-placeholder";
@@ -46,7 +48,6 @@
 
   let settings = null;
   let matchers = [];
-  let customImages = [];
   let slugMatcher = null;
   let exclMatchers = [];
   let domains = [];
@@ -57,8 +58,6 @@
   let lastHref = location.href;
   let lastCheck = 0;
   let observer = null;
-  let pending = new Set();
-  let timer = null;
 
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -121,20 +120,104 @@
     if (ph) ph.remove();
   }
 
+  // Best-effort headline of a hidden element, shown in the placeholder.
+  // The element that triggered the current hit; the placeholder shows *its* headline, not
+  // the first heading of the container (which can be a generic one like Google's "Web results").
+  let lastHit = null;
+
+  function headlineOf(el) {
+    if (el.matches(MEDIA)) return el.getAttribute("alt") || t("ph_image");
+    if (lastHit && el !== lastHit && el.contains(lastHit)) {
+      const h = lastHit.closest(HEADLINE_LIKE);
+      const src = h && el.contains(h) ? h : lastHit;
+      const txt = (src.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.length >= 3) return txt.length > 140 ? txt.slice(0, 140) + "…" : txt;
+    }
+    const h = el.matches("h1,h2,h3,h4,h5,h6")
+      ? el
+      : el.querySelector("h1,h2,h3,h4,h5,h6,[class*=headline i],[class*=title i]");
+    let t = ((h || el).textContent || "").replace(/\s+/g, " ").trim();
+    if (!h && t.length > 140) t = t.slice(0, 140) + "…";
+    return t.slice(0, 220);
+  }
+
+  function makePlaceholder(el) {
+    const info = settings.placeholderInfo || "hover";
+    const ph = document.createElement("div");
+    ph.setAttribute(PH, info);
+    ph.setAttribute("role", "button");
+    ph.setAttribute("tabindex", "0");
+    if (getComputedStyle(el).display.startsWith("inline")) ph.setAttribute("data-inline", "");
+    const part = (cls, text) => {
+      const s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    };
+    ph.append(part("deafd-ico", ""), part("deafd-label", t("ph_label")));
+    const head = headlineOf(el);
+    if (info === "hover" || info === "headline") ph.append(part("deafd-peek", head));
+    ph.append(part("deafd-act", t("ph_show")));
+    ph._els = [el];
+    ph._heads = [head];
+    return ph;
+  }
+
+  // Parents that got a new placeholder; neighbouring bars are merged into one ("3 items hidden").
+  const dirty = new Set();
+
+  function mergeInto(first, other) {
+    first._els.push(...other._els);
+    first._heads.push(...other._heads);
+    other.remove();
+    const n = first._els.length;
+    first.querySelector(".deafd-label").textContent = t("ph_label_n", String(n));
+    const peek = first.querySelector(".deafd-peek");
+    if (peek) {
+      const all = first._heads.filter(Boolean).join(" · ");
+      peek.textContent = all.length > 220 ? all.slice(0, 220) + "…" : all;
+    }
+  }
+
+  function coalesce() {
+    for (const parent of dirty) {
+      if (!parent.isConnected) continue;
+      let cur = null;
+      for (const child of [...parent.children]) {
+        if (child.hasAttribute(PH) && child._els) {
+          if (cur) mergeInto(cur, child);
+          else cur = child;
+        } else if (!child.hasAttribute(ATTR)) {
+          cur = null; // a visible element ends the group
+        }
+      }
+    }
+    dirty.clear();
+  }
+
   function hide(el) {
     if (el.hasAttribute(SHOWN) || el.closest(`[${ATTR}]`)) return;
     const mode = settings.mode === "replace" ? "placeholder" : settings.mode;
     el.setAttribute(ATTR, mode);
     if (mode === "placeholder") {
-      const ph = document.createElement("div");
-      ph.setAttribute(PH, "");
-      ph.textContent = "AfD content hidden · click to show";
+      const ph = makePlaceholder(el);
+      const revealAll = () => {
+        for (const e of ph._els) reveal(e, null);
+        ph.remove();
+      };
       ph.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        reveal(el, ph);
+        revealAll();
+      });
+      ph.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          revealAll();
+        }
       });
       el.before(ph);
+      if (el.parentElement) dirty.add(el.parentElement);
     } else if (mode === "blur") {
       el.addEventListener(
         "click",
@@ -162,11 +245,44 @@
 
   const ORIG = ["src", "srcset", "sizes"];
 
-  function pickReplacement(seed) {
-    const pack = settings.replacePack === "custom" && customImages.length ? customImages : DEAFD_ANIMALS;
+  const hashOf = (seed) => {
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-    return pack[Math.abs(h) % pack.length];
+    return Math.abs(h);
+  };
+
+  const localReplacement = (seed) => DEAFD_ANIMALS[hashOf(seed) % DEAFD_ANIMALS.length];
+
+  // Random animal photos from free placeholder services (opt-in, see PRIVACY.md).
+  const ONLINE = [
+    (w, h, n) => `https://placedog.net/${w}/${h}?id=${(n % 200) + 1}`,
+    (w, h, n) => `https://cataas.com/cat?width=${w}&height=${h}&s=${n}`,
+    (w, h, n) => `https://placebear.com/${w + (n % 7)}/${h + (n % 5)}`
+  ];
+
+  const sizeOf = (el) => {
+    const r = el.getBoundingClientRect();
+    const clamp = (v, d) => Math.min(1200, Math.max(100, Math.round((v || d) / 10) * 10));
+    return [clamp(r.width, 400), clamp(r.height, 300)];
+  };
+
+  function pickReplacement(seed, el) {
+    if (settings.replacePack !== "online") return localReplacement(seed);
+    const n = hashOf(seed);
+    const [w, h] = sizeOf(el);
+    return ONLINE[n % ONLINE.length](w, h, n);
+  }
+
+  // Remote picture failed (offline, blocked by the page's CSP, service down): use the built-in drawing.
+  function withFallback(img, seed) {
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener(
+      "error",
+      () => {
+        if (img.getAttribute(ATTR) === "replace" || img.hasAttribute("data-deafd-rep")) img.src = localReplacement(seed);
+      },
+      { once: true }
+    );
   }
 
   function restoreImg(img) {
@@ -197,7 +313,8 @@
     }
     img.removeAttribute("srcset");
     img.removeAttribute("sizes");
-    img.setAttribute("src", pickReplacement(seed));
+    withFallback(img, seed);
+    img.setAttribute("src", pickReplacement(seed, img));
     img.style.setProperty("object-fit", "cover", "important");
     img.setAttribute(ATTR, "replace");
     img.addEventListener(
@@ -226,7 +343,9 @@
     const r = top.getBoundingClientRect();
     const rep = document.createElement("img");
     rep.setAttribute("data-deafd-rep", "");
-    rep.src = pickReplacement(top.currentSrc || top.getAttribute("poster") || "v");
+    const vseed = top.currentSrc || top.getAttribute("poster") || "v";
+    withFallback(rep, vseed);
+    rep.src = pickReplacement(vseed, top);
     rep.style.cssText = `width:${r.width || 320}px;height:${r.height || 180}px;object-fit:cover;display:block;max-width:100%`;
     top.before(rep);
     top.setAttribute(ATTR, "hide");
@@ -248,6 +367,15 @@
   // Dispatch one hit according to the "block" target: all | images | text.
   // kind: "text" (keyword in a text node) or "attr" (link/image/attribute hit).
   function applyHit(el, kind) {
+    lastHit = el;
+    try {
+      applyHitInner(el, kind);
+    } finally {
+      lastHit = null;
+    }
+  }
+
+  function applyHitInner(el, kind) {
     const target = settings.target;
     if (target === "all") {
       const c = kind === "attr" ? attrContainer(el) : findContainer(el);
@@ -290,8 +418,9 @@
       if (!/^https?:$/.test(u.protocol)) return null;
       if (domains.length && hostBlocked(u.hostname.toLowerCase()) && u.hostname !== location.hostname) return u.pathname;
       if (pathRes.length && pathBlocked(u.pathname)) return u.pathname;
-      if (u.pathname.length > 1 && slugMatcher && slugMatcher.test(slugText(u.pathname))) return slugText(u.pathname);
+      if (settings.matchAttributes && u.pathname.length > 1 && slugMatcher && slugMatcher.test(slugText(u.pathname))) return slugText(u.pathname);
     } else if (tag === "IMG") {
+      if (!settings.matchAttributes) return null;
       const src = el.currentSrc || el.getAttribute("src") || "";
       if (src && !src.startsWith("data:") && slugMatcher) {
         try {
@@ -302,6 +431,7 @@
       const alt = el.getAttribute("alt") || "";
       if (alt.length >= 3 && matches(alt)) return alt;
     }
+    if (!settings.matchAttributes) return null;
     for (const name of ["title", "aria-label"]) {
       const v = el.getAttribute(name);
       if (v && v.length >= 3 && (settings.scope === "everything" || v.length <= 300) && matches(v)) return v;
@@ -321,18 +451,28 @@
     }
   }
 
+  function textHit(n) {
+    const p = n.parentElement;
+    if (!p || SKIP_TAGS.has(p.tagName) || p.isContentEditable) return false;
+    if (n.nodeValue.length < 3 || !matches(n.nodeValue)) return false;
+    if (p.closest(`[${PH}],[${OV}]`)) return false;
+    return true;
+  }
+
+  // Single text node (cheap path for characterData / appended text during page load).
+  function scanText(n) {
+    if (!n.isConnected || !textHit(n)) return;
+    const el = n.parentElement;
+    if (inScope(el)) applyHit(el, "text");
+    coalesce();
+  }
+
   function scan(root) {
     if (!root || !root.isConnected) return;
     const base = root.nodeType === Node.ELEMENT_NODE ? root : root.parentElement;
     if (!base || base.closest(`[${PH}],[${OV}]`)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(n) {
-        const p = n.parentElement;
-        if (!p || SKIP_TAGS.has(p.tagName) || p.isContentEditable) return NodeFilter.FILTER_REJECT;
-        if (n.nodeValue.length < 3 || !matches(n.nodeValue)) return NodeFilter.FILTER_REJECT;
-        if (p.closest(`[${PH}],[${OV}]`)) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
+      acceptNode: (n) => (textHit(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
     });
     const hits = [];
     for (let n = walker.nextNode(); n; n = walker.nextNode()) hits.push(n.parentElement);
@@ -341,6 +481,7 @@
       applyHit(el, "text");
     }
     if (settings.matchAttributes || domains.length || pathRes.length) scanAttributes(base);
+    coalesce();
   }
 
   function ldNodes() {
@@ -361,7 +502,7 @@
 
   // Returns a short reason string if the current page should be blocked, else null.
   function detectPage() {
-    if (settings.target === "all" && hostBlocked(location.hostname.toLowerCase())) return "Site is on your block list";
+    if (settings.target === "all" && hostBlocked(location.hostname.toLowerCase())) return t("ov_block_site");
     if (!settings.articleOverlay || settings.target !== "all") return null;
     const ld = ldNodes();
     const types = ld.flatMap((n) => [].concat(n["@type"] || []));
@@ -370,7 +511,7 @@
       types.some((t) => /Article|Posting/i.test(String(t))) ||
       !!document.querySelector("article h1, h1[itemprop=headline], article [itemprop=headline]");
     const slug = slugText(location.pathname);
-    if (pathBlocked(location.pathname)) return "URL is on your block list";
+    if (pathBlocked(location.pathname)) return t("ov_block_url");
     if (!isArticle) return null;
 
     const titles = [
@@ -388,9 +529,9 @@
     }
     const joined = titles.join(" | ");
     if (excluded(joined)) return null;
-    if (titles.some((t) => matches(t))) return "Headline matches";
-    if (slugMatcher && slugMatcher.test(slug)) return "URL matches";
-    if (tags.some((t) => matches(t) || (slugMatcher && slugMatcher.test(t)))) return "Tags match";
+    if (titles.some((t) => matches(t))) return t("ov_headline");
+    if (slugMatcher && slugMatcher.test(slug)) return t("ov_url");
+    if (tags.some((t) => matches(t) || (slugMatcher && slugMatcher.test(t)))) return t("ov_tags");
     return null;
   }
 
@@ -409,13 +550,13 @@
     o.setAttribute(OV, "");
     const box = document.createElement("div");
     const h = document.createElement("h2");
-    h.textContent = "AfD content hidden";
+    h.textContent = t("ov_title");
     const p = document.createElement("p");
     p.textContent = reason;
     box.append(h, p);
     const row = document.createElement("div");
     const back = document.createElement("button");
-    back.textContent = "Go back";
+    back.textContent = t("ov_back");
     back.addEventListener("click", () => {
       history.back();
       setTimeout(() => { if (overlay) location.href = "about:blank"; }, 400);
@@ -423,7 +564,7 @@
     row.append(back);
     if (settings.mode !== "hide") {
       const show = document.createElement("button");
-      show.textContent = "Show anyway";
+      show.textContent = t("ov_show");
       show.addEventListener("click", () => {
         dismissedHref = location.href;
         removeOverlay();
@@ -449,45 +590,52 @@
     else removeOverlay();
   }
 
-  function flush() {
-    timer = null;
-    if (location.href !== lastHref || (!overlay && Date.now() - lastCheck > 1500)) checkPage();
-    const roots = [...pending];
-    pending = new Set();
-    for (const r of roots) scan(r);
+  // Throttled page-level check (article overlay). More eager while the page is still loading.
+  function maybeCheckPage() {
+    const gap = document.readyState === "loading" ? 250 : 1500;
+    if (location.href !== lastHref || (!overlay && Date.now() - lastCheck > gap)) checkPage();
   }
 
-  function queue(node) {
-    pending.add(node);
-    if (!timer) timer = setTimeout(flush, 250);
+  // Runs synchronously inside the MutationObserver callback (a microtask), i.e. before the
+  // browser paints the new nodes, so matching content never flashes on screen.
+  function handleMutations(muts) {
+    maybeCheckPage();
+    const elements = new Set();
+    const texts = new Set();
+    for (const m of muts) {
+      if (m.type === "characterData") {
+        texts.add(m.target);
+      } else {
+        for (const n of m.addedNodes) {
+          if (n.nodeType === Node.ELEMENT_NODE) {
+            if (!n.hasAttribute(PH) && !n.hasAttribute(OV)) elements.add(n);
+          } else if (n.nodeType === Node.TEXT_NODE) {
+            texts.add(n);
+          }
+        }
+      }
+    }
+    // drop roots that live inside another root we are about to scan anyway
+    const roots = [...elements].filter((e) => {
+      for (let p = e.parentElement; p; p = p.parentElement) if (elements.has(p)) return false;
+      return true;
+    });
+    for (const r of roots) scan(r);
+    for (const t of texts) {
+      if (!t.parentElement || roots.some((r) => r.contains(t))) continue;
+      scanText(t);
+    }
   }
 
   function startObserver() {
     if (observer) return;
-    observer = new MutationObserver((muts) => {
-      for (const m of muts) {
-        if (m.type === "characterData") {
-          if (m.target.parentElement) queue(m.target.parentElement);
-        } else {
-          for (const n of m.addedNodes) {
-            if (n.nodeType === Node.ELEMENT_NODE) {
-              if (!n.hasAttribute(PH) && !n.hasAttribute(OV)) queue(n);
-            } else if (n.nodeType === Node.TEXT_NODE && n.parentElement) {
-              queue(n.parentElement);
-            }
-          }
-        }
-      }
-    });
+    observer = new MutationObserver(handleMutations);
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
 
   function stopObserver() {
     if (observer) observer.disconnect();
     observer = null;
-    pending.clear();
-    clearTimeout(timer);
-    timer = null;
   }
 
   function reset() {
@@ -506,8 +654,9 @@
   function apply() {
     stopObserver();
     reset();
-    matchers = buildMatchers(settings.keywords);
-    const all = settings.keywords.map((k) => k.trim()).filter(Boolean);
+    const terms = [...settings.keywords, ...settings.names];
+    matchers = buildMatchers(terms);
+    const all = terms.map((k) => k.trim()).filter(Boolean);
     slugMatcher = buildMatchers(all.map((k) => k.toLowerCase()))[0] || null;
     exclMatchers = buildMatchers(settings.exclusions);
     domains = settings.blockDomains.map(normDomain).filter(Boolean);
@@ -519,8 +668,8 @@
     if (!matchers.length && !domains.length && !pathRes.length) return;
     lastHref = location.href;
     checkPage();
-    scan(document.body);
     startObserver();
+    scan(document.documentElement);
     setTimeout(() => { if (settings && observer) checkPage(); }, 1500);
   }
 
@@ -531,18 +680,23 @@
   });
 
   function load() {
-    chrome.storage.local.get({ customImages: [] }, (l) => {
-      customImages = l.customImages;
-      chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
-        settings = s;
-        if (document.body) apply();
-      });
+    chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
+      settings = s;
+      if (document.documentElement) {
+        apply();
+        document.documentElement.setAttribute("data-deafd-ready", "");
+      }
     });
   }
 
   chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area === "sync" || area === "local") load();
+    if (area === "sync") load();
   });
 
   load();
+
+  // Late meta tags / JSON-LD: check again when the document is parsed and when it finished loading.
+  for (const ev of ["DOMContentLoaded", "load"]) {
+    window.addEventListener(ev, () => { if (settings && observer) checkPage(); }, { once: true });
+  }
 })();

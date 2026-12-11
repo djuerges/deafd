@@ -1,6 +1,6 @@
 // Shared by content script and popup.
 // Keyword rules:
-//  - one term per line
+//  - one term per line (keywords = party terms, names = politicians; both use the same rules)
 //  - a term with an uppercase letter after its first character (e.g. "AfD") matches case-sensitively
 //  - every other term matches case-insensitively
 //  - terms match whole words; German genitive "s" is tolerated ("Weidels")
@@ -9,9 +9,11 @@ const DEAFD_DEFAULTS = {
   // "placeholder": collapse into a click-to-show bar | "hide": remove silently (display:none) | "blur": blur, click to reveal
   // | "replace": swap pictures for other pictures (non-picture items fall back to "placeholder")
   mode: "placeholder",
+  // What the collapse bar shows: "hover" label, headline on hover | "headline" headline always | "label" label only | "minimal" thin line
+  placeholderInfo: "hover",
   // What to block: "all" = whole item (text + images), "images" = only pictures/videos of matching items, "text" = only the matching text
   target: "all",
-  // Pictures used by mode "replace": "animals" (built in) | "custom" (your own, uploaded in the popup)
+  // Pictures used by mode "replace": "animals" (built-in drawings, offline) | "online" (random animal photos from placedog.net, cataas.com, placebear.com)
   replacePack: "animals",
   // "headlines": only headlines, links, titles, short text | "everything": any mention, hides whole paragraph/card
   scope: "headlines",
@@ -20,30 +22,135 @@ const DEAFD_DEFAULTS = {
   articleOverlay: true,
   // Also match link URLs (slugs), image file names, alt/title/aria-label
   matchAttributes: true,
-  // Links to these domains (and their subdomains) are hidden; visiting them shows the full-page block
-  blockDomains: ["afd.de", "afdbundestag.de"],
+  // Official party / parliamentary group / youth sites (checked to exist). Links to these (and subdomains) are hidden; visiting them shows the full-page block
+  blockDomains: [
+    "afd.de",
+    "afdbundestag.de",
+    "afd-thueringen.de",
+    "afdsachsen.de",
+    "afd-brandenburg.de",
+    "afd-bw.de",
+    "afdbayern.de",
+    "afd-bayern.de",
+    "afd-niedersachsen.de",
+    "afd-hessen.de",
+    "afd-sh.de",
+    "afd-mv.de",
+    "afdkompakt.de",
+    "afd.tv",
+    "alice-weidel.de",
+    "tino-chrupalla.de",
+    "afd-fraktion-sachsen.de",
+    "afd-fraktion-bw.de",
+    "afd-fraktion-rlp.de",
+    "afd-fraktion-mv.de",
+    "generation-deutschland.de"
+  ],
   // One per line. Substring of the link path, case-insensitive, "*" = wildcard. e.g. /thema/afd
   blockPaths: [],
   // If an item also contains one of these, it is NOT hidden (same rules as keywords)
   exclusions: [],
+  // Party terms (including common foreign-language names and organisations)
   keywords: [
     "AfD",
     "AFD",
     "Alternative für Deutschland",
     "Alternative fuer Deutschland",
     "Alternative for Germany",
+    "Alternative pour l'Allemagne",
+    "Alternatief voor Duitsland",
+    "Alternativa para Alemania",
+    "Junge Alternative",
+    "Generation Deutschland"
+  ],
+  // Politicians who are often mentioned by name only. Same matching rules as keywords.
+  names: [
     "Alice Weidel",
     "Weidel",
     "Tino Chrupalla",
     "Chrupalla",
+    "Alexander Gauland",
+    "Gauland",
+    "Beatrix von Storch",
+    "Jörg Meuthen",
+    "Joerg Meuthen",
+    "Meuthen",
+    "Maximilian Krah",
+    "Krah",
+    "Petr Bystron",
+    "Bystron",
+    "Stephan Brandner",
+    "Bernd Baumann",
+    "Leif-Erik Holm",
+    "Stephan Protschka",
+    "Protschka",
+    "Martin Sichert",
+    "Sichert",
+    "Peter Boehringer",
+    "Peter Böhringer",
+    "Sebastian Münzenmaier",
+    "Sebastian Muenzenmaier",
+    "Münzenmaier",
+    "Muenzenmaier",
+    "Norbert Kleinwächter",
+    "Norbert Kleinwaechter",
+    "Kleinwächter",
+    "Kleinwaechter",
+    "Hannes Gnauck",
+    "Gnauck",
+    "Mariana Harder-Kühnel",
+    "Mariana Harder-Kuehnel",
+    "Kay Gottschalk",
+    "Martin Hess",
+    "Dirk Spaniel",
+    "Jens Maier",
+    "Tobias Matthias Peterka",
+    "Enrico Komning",
+    "Marc Bernhard",
+    "René Springer",
+    "Rene Springer",
+    "Christina Baum",
+    "Nicole Höchst",
+    "Nicole Hoechst",
+    "Martin Hohmann",
+    "Gerold Otten",
+    "Jan Nolte",
+    "Albrecht Glaser",
+    "Roman Reusch",
     "Björn Höcke",
     "Bjoern Hoecke",
     "Höcke",
     "Hoecke",
-    "Beatrix von Storch",
-    "Alexander Gauland",
-    "Maximilian Krah",
-    "Stephan Brandner",
-    "Jörg Meuthen"
+    "Stefan Möller",
+    "Stefan Moeller",
+    "Torben Braga",
+    "Ulrich Siegmund",
+    "Siegmund",
+    "Martin Reichardt",
+    "Hans-Thomas Tillschneider",
+    "Tillschneider",
+    "Oliver Kirchner",
+    "Jörg Urban",
+    "Joerg Urban",
+    "Siegbert Droese",
+    "Hans-Christoph Berndt",
+    "Markus Frohnmaier",
+    "Frohnmaier",
+    "Emil Sänze",
+    "Emil Saenze",
+    "Katrin Ebner-Steiner",
+    "Ebner-Steiner",
+    "Nikolaus Kramer",
+    "Kristin Brinker",
+    "Georg Pazderski",
+    "Pazderski",
+    "Dirk Nockemann",
+    "Nockemann",
+    "Frank Magnitz",
+    "Magnitz",
+    "Martin Vincentz",
+    "Robert Lambrou",
+    "Jan Bollinger",
+    "Michael Frisch"
   ]
 };

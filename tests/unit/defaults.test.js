@@ -1,0 +1,46 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { load, DEFAULTS_SRC } = require("./helpers");
+
+const D = new Function(DEFAULTS_SRC + "; return DEAFD_DEFAULTS;")();
+
+test("default lists have no duplicates, blanks or stray whitespace", () => {
+  for (const k of ["keywords", "names", "blockDomains", "blockPaths", "exclusions"]) {
+    const l = D[k];
+    assert.equal(new Set(l).size, l.length, `duplicates in ${k}`);
+    for (const x of l) assert.equal(x, x.trim(), `${k}: "${x}"`), assert.ok(x, k);
+  }
+});
+
+test("single-word names must be distinctive (guard against false positives)", () => {
+  // bare surnames that are common words or very common names must stay full names
+  const forbidden = new Set(["Baumann", "Holm", "Springer", "Urban", "Hess", "Maier", "Berndt", "Kramer", "Frisch", "Otten", "Brandner", "Reichardt", "Weber", "Müller"]);
+  for (const n of D.names) if (!n.includes(" ") && !n.includes("-")) assert.ok(!forbidden.has(n), n);
+});
+
+test("every umlaut name has an ASCII twin", () => {
+  const map = { ä: "ae", ö: "oe", ü: "ue" };
+  for (const n of D.names) {
+    if (!/[äöü]/i.test(n)) continue;
+    const ascii = n.replace(/[äöü]/gi, (c) => map[c.toLowerCase()]).replace(/^(.)/, "$1");
+    assert.ok(D.names.some((x) => x.toLowerCase() === ascii.toLowerCase()), `${n} -> ${ascii}`);
+  }
+});
+
+test("blocked domains are bare hostnames", () => {
+  for (const d of D.blockDomains) assert.match(d, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/, d);
+});
+
+test("default names and domains actually work end to end", () => {
+  const p = load(`<ul>
+    <li id="a"><h3>Frohnmaier will Ministerpräsident werden</h3></li>
+    <li id="b"><h3>Ebner-Steiner kritisiert Söder</h3></li>
+    <li id="c"><h3>Dirk Nockemann im Interview</h3></li>
+    <li id="d"><a href="https://www.afd-bw.de/x">Landesverband</a></li>
+    <li id="e"><a href="https://sub.afd.de/y">Partei</a></li>
+    <li id="f"><h3>Bürgermeister Baumann eröffnet Brücke</h3></li>
+    <li id="g"><h3>Holm baut Häuser</h3></li>
+  </ul>`, { settings: { mode: "hide" } });
+  for (const id of ["a", "b", "c", "d", "e"]) assert.ok(p.hidden("#" + id), id);
+  assert.ok(!p.hidden("#f") && !p.hidden("#g"));
+});

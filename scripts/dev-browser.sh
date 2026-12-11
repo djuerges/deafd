@@ -17,6 +17,7 @@ sleep 0.5
 nohup "$CHROME_BIN" \
   --user-data-dir="$PROFILE" \
   --load-extension="$ROOT/extension" \
+  --use-mock-keychain --password-store=basic \
   --no-first-run --no-default-browser-check \
   "http://localhost:8765/" \
   "https://www.spiegel.de/" \

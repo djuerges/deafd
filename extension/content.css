@@ -1,3 +1,39 @@
+/* Anti-flash: until the first scan has run (a few ms after document start), likely items are
+   invisible (layout is kept). A CSS timer reveals everything after 0.4s as a failsafe. */
+html:not([data-deafd-ready]) article,
+  html:not([data-deafd-ready]) li,
+  html:not([data-deafd-ready]) [role=article],
+  html:not([data-deafd-ready]) [role=listitem],
+  html:not([data-deafd-ready]) [class*=teaser i],
+  html:not([data-deafd-ready]) [class*=card i],
+  html:not([data-deafd-ready]) [class*=story i],
+  html:not([data-deafd-ready]) h1,
+  html:not([data-deafd-ready]) h2,
+  html:not([data-deafd-ready]) h3,
+  html:not([data-deafd-ready]) h4,
+  html:not([data-deafd-ready]) img,
+  html:not([data-deafd-ready]) picture,
+  html:not([data-deafd-ready]) video,
+  html:not([data-deafd-ready]) ytd-video-renderer,
+  html:not([data-deafd-ready]) ytd-rich-item-renderer,
+  html:not([data-deafd-ready]) ytd-compact-video-renderer,
+  html:not([data-deafd-ready]) ytd-grid-video-renderer,
+  html:not([data-deafd-ready]) ytd-reel-item-renderer,
+  html:not([data-deafd-ready]) ytd-comment-thread-renderer,
+  html:not([data-deafd-ready]) shreddit-post,
+  html:not([data-deafd-ready]) shreddit-comment,
+  html:not([data-deafd-ready]) [data-testid=tweet],
+  html:not([data-deafd-ready]) [data-testid=cellInnerDiv],
+  html:not([data-deafd-ready]) div.g,
+  html:not([data-deafd-ready]) div.MjjYud {
+  visibility: hidden;
+  animation: deafd-reveal 0s 0.4s forwards;
+}
+
+@keyframes deafd-reveal {
+  to { visibility: visible; }
+}
+
 [data-deafd="hide"],
 [data-deafd="placeholder"] {
   display: none !important;
@@ -11,21 +47,132 @@
 }
 
 [data-deafd-placeholder] {
-  all: initial;
-  display: block !important;
-  box-sizing: border-box;
-  margin: 4px 0;
-  padding: 6px 10px;
-  border: 1px dashed rgba(128, 128, 128, 0.6);
-  border-radius: 6px;
-  background: rgba(128, 128, 128, 0.08);
-  color: #777;
-  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  cursor: pointer;
+  all: initial !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  min-width: 128px !important;
+  max-width: calc(100% - 8px) !important;
+  margin: 4px !important;
+  padding: 4px 11px 4px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(128, 128, 128, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.14) !important;
+  color: rgba(100, 100, 100, 0.95) !important;
+  font: 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  transition: background 0.15s ease, padding 0.15s ease !important;
 }
 
-[data-deafd-placeholder]:hover {
-  background: rgba(128, 128, 128, 0.18);
+[data-deafd-placeholder][data-inline] {
+  display: inline-flex !important;
+  vertical-align: middle !important;
+  min-width: 0 !important;
+  margin: 0 2px !important;
+  padding: 0 8px 0 6px !important;
+  font-size: 11px !important;
+}
+
+[data-deafd-placeholder]:hover,
+[data-deafd-placeholder]:focus-visible {
+  background: rgba(128, 128, 128, 0.24) !important;
+  outline: none !important;
+}
+
+[data-deafd-placeholder] > span {
+  all: initial !important;
+  color: inherit !important;
+  font: inherit !important;
+}
+
+[data-deafd-placeholder] .deafd-ico {
+  flex: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  font-size: 0 !important;
+  background: url("data:image/png;base64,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") center / contain no-repeat !important;
+  opacity: 0.85 !important;
+  border-radius: 3px !important;
+}
+
+[data-deafd-placeholder] .deafd-label {
+  flex: none !important;
+  white-space: nowrap !important;
+}
+
+[data-deafd-placeholder] .deafd-peek {
+  display: none !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-style: italic !important;
+  color: inherit !important;
+}
+
+[data-deafd-placeholder] .deafd-act {
+  flex: none !important;
+  margin-left: auto !important;
+  padding-left: 8px !important;
+  opacity: 0 !important;
+  font-weight: 600 !important;
+  transition: opacity 0.15s ease !important;
+}
+
+[data-deafd-placeholder]:hover .deafd-act,
+[data-deafd-placeholder]:focus-visible .deafd-act {
+  opacity: 0.8 !important;
+}
+
+/* headline on hover: label gives way to the headline */
+[data-deafd-placeholder="hover"]:hover .deafd-label,
+[data-deafd-placeholder="hover"]:focus-visible .deafd-label {
+  display: none !important;
+}
+[data-deafd-placeholder="hover"]:hover .deafd-peek,
+[data-deafd-placeholder="hover"]:focus-visible .deafd-peek {
+  display: block !important;
+}
+
+/* headline always shown */
+[data-deafd-placeholder="headline"] .deafd-peek {
+  display: block !important;
+  opacity: 0.85 !important;
+}
+[data-deafd-placeholder="headline"] .deafd-label {
+  display: none !important;
+}
+
+/* thin line, label only while hovered */
+[data-deafd-placeholder="minimal"] {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  height: 5px !important;
+  border-radius: 3px !important;
+}
+[data-deafd-placeholder="minimal"] .deafd-ico,
+[data-deafd-placeholder="minimal"] .deafd-label,
+[data-deafd-placeholder="minimal"] .deafd-act {
+  display: none !important;
+}
+[data-deafd-placeholder="minimal"]:hover {
+  height: auto !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  border-radius: 999px !important;
+}
+[data-deafd-placeholder="minimal"]:hover .deafd-ico,
+[data-deafd-placeholder="minimal"]:hover .deafd-label {
+  display: inline !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-deafd-placeholder] {
+  color: rgba(190, 190, 190, 0.9) !important;
+}
 }
 
 html[data-deafd-lock] {

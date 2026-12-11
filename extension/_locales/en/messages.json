@@ -1,0 +1,225 @@
+{
+  "ext_name": {
+    "message": "DeAfD"
+  },
+  "ext_description": {
+    "message": "Hides AfD content (headlines, posts, videos, comments) on websites you browse. Everything runs locally."
+  },
+  "popup_preset": {
+    "message": "Preset"
+  },
+  "preset_collapse": {
+    "message": "Collapse, headline on hover"
+  },
+  "preset_strict": {
+    "message": "Strict: hide everything"
+  },
+  "preset_animals": {
+    "message": "Images → cute animals (built-in drawings)"
+  },
+  "preset_animalPhotos": {
+    "message": "Images → random animal photos (online)"
+  },
+  "preset_imagesOnly": {
+    "message": "Hide images only"
+  },
+  "preset_textOnly": {
+    "message": "Text only"
+  },
+  "preset_custom": {
+    "message": "Custom"
+  },
+  "preset_hint": {
+    "message": "One-click bundles of the options below. Changing an option switches to \"Custom\"."
+  },
+  "enabled": {
+    "message": "Enabled"
+  },
+  "disable_on": {
+    "message": "Disable on"
+  },
+  "this_site": {
+    "message": "this site"
+  },
+  "block": {
+    "message": "Block"
+  },
+  "target_all": {
+    "message": "Everything (text + images)"
+  },
+  "target_images": {
+    "message": "Images & videos only"
+  },
+  "target_text": {
+    "message": "Text only"
+  },
+  "when_found": {
+    "message": "When found"
+  },
+  "mode_placeholder": {
+    "message": "Collapse (click to show)"
+  },
+  "mode_hide": {
+    "message": "Hide completely (leave no trace)"
+  },
+  "mode_blur": {
+    "message": "Blur (click to show)"
+  },
+  "mode_replace": {
+    "message": "Replace pictures"
+  },
+  "collapse_shows": {
+    "message": "Collapse bar shows"
+  },
+  "info_hover": {
+    "message": "Headline on hover"
+  },
+  "info_headline": {
+    "message": "Headline always"
+  },
+  "info_label": {
+    "message": "Label only"
+  },
+  "info_minimal": {
+    "message": "Thin line only"
+  },
+  "replace_with": {
+    "message": "Replace with"
+  },
+  "pack_animals": {
+    "message": "Cute animals (built-in drawings)"
+  },
+  "pack_online": {
+    "message": "Random animal photos (online)"
+  },
+  "pack_hint": {
+    "message": "Non-picture items are collapsed instead. \"Online\" loads photos from placedog.net, cataas.com and placebear.com: those sites see your IP address, but not the page you are on."
+  },
+  "match": {
+    "message": "Match"
+  },
+  "scope_headlines": {
+    "message": "Headlines & titles"
+  },
+  "scope_everything": {
+    "message": "Any mention"
+  },
+  "hide_articles": {
+    "message": "Hide whole articles"
+  },
+  "match_attrs": {
+    "message": "Match link URLs, images, alt text"
+  },
+  "keywords": {
+    "message": "Keywords"
+  },
+  "keywords_hint": {
+    "message": "One per line. Terms like \"AfD\" match case-sensitively."
+  },
+  "names": {
+    "message": "Politician names"
+  },
+  "names_hint": {
+    "message": "People who are often mentioned without the party name. One per line."
+  },
+  "block_domains": {
+    "message": "Blocked domains"
+  },
+  "block_domains_hint": {
+    "message": "Links to these sites are hidden; visiting them is blocked. e.g. example.com"
+  },
+  "block_paths": {
+    "message": "Blocked URL paths"
+  },
+  "block_paths_hint": {
+    "message": "Links containing this in their path are hidden. \"*\" = wildcard. e.g. /thema/afd"
+  },
+  "exclusions": {
+    "message": "Exceptions"
+  },
+  "exclusions_hint": {
+    "message": "Never hide an item that also contains one of these terms."
+  },
+  "save_lists": {
+    "message": "Save lists"
+  },
+  "reset_defaults": {
+    "message": "Reset to defaults"
+  },
+  "open_full_tab": {
+    "message": "Open in full tab"
+  },
+  "status_saved": {
+    "message": "Saved"
+  },
+  "status_reset": {
+    "message": "Reset"
+  },
+  "count_blocked": {
+    "message": "This page is blocked"
+  },
+  "count_some": {
+    "message": "$COUNT$ item(s) hidden on this page",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "count_none": {
+    "message": "Nothing hidden on this page"
+  },
+  "count_inactive": {
+    "message": "Not active on this page"
+  },
+  "ph_label": {
+    "message": "AfD content hidden"
+  },
+  "ph_show": {
+    "message": "Show"
+  },
+  "ph_image": {
+    "message": "Image"
+  },
+  "ov_title": {
+    "message": "AfD content hidden"
+  },
+  "ov_block_site": {
+    "message": "Site is on your block list"
+  },
+  "ov_block_url": {
+    "message": "URL is on your block list"
+  },
+  "ov_headline": {
+    "message": "Headline matches"
+  },
+  "ov_url": {
+    "message": "URL matches"
+  },
+  "ov_tags": {
+    "message": "Tags match"
+  },
+  "ov_back": {
+    "message": "Go back"
+  },
+  "ov_show": {
+    "message": "Show anyway"
+  },
+  "sec_behavior": {
+    "message": "What to do"
+  },
+  "sec_matching": {
+    "message": "What counts as a hit"
+  },
+  "sec_lists": {
+    "message": "Lists"
+  },
+  "ph_label_n": {
+    "message": "$COUNT$ items hidden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}

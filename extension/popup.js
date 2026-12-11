@@ -1,7 +1,15 @@
 const $ = (id) => document.getElementById(id);
+const t = (key, sub) => chrome.i18n.getMessage(key, sub) || key;
+
+function localize() {
+  document.documentElement.lang = chrome.i18n.getUILanguage().split("-")[0];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+}
 let settings = null;
 let host = "";
-const LISTS = ["keywords", "blockDomains", "blockPaths", "exclusions"];
+const LISTS = ["keywords", "names", "blockDomains", "blockPaths", "exclusions"];
 const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
 
 function flash(msg) {
@@ -12,45 +20,34 @@ function flash(msg) {
 function save(patch) {
   settings = { ...settings, ...patch };
   chrome.storage.sync.set(patch);
+  $("preset").value = activePreset(settings);
 }
 
-const MAX_IMAGES = 12;
-
-function downscale(file, max = 800) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.85));
-    };
-    img.onerror = reject;
-    img.src = url;
-  });
-}
-
-async function refreshImgCount() {
-  const { customImages = [] } = await chrome.storage.local.get({ customImages: [] });
-  $("imgCount").textContent = `${customImages.length}/${MAX_IMAGES}`;
-  return customImages;
-}
+// One-click bundles. A preset is "active" when every one of its fields matches the current settings.
+const PRESETS = {
+  collapse: { target: "all", mode: "placeholder", placeholderInfo: "hover", scope: "headlines", articleOverlay: true },
+  strict: { target: "all", mode: "hide", scope: "everything", articleOverlay: true },
+  animals: { target: "images", mode: "replace", replacePack: "animals", scope: "headlines" },
+  animalPhotos: { target: "images", mode: "replace", replacePack: "online", scope: "headlines" },
+  imagesOnly: { target: "images", mode: "hide", scope: "headlines" },
+  textOnly: { target: "text", mode: "placeholder", placeholderInfo: "hover", scope: "headlines" }
+};
+const activePreset = (s) =>
+  Object.keys(PRESETS).find((k) => Object.entries(PRESETS[k]).every(([f, v]) => s[f] === v)) || "custom";
 
 function render() {
+  $("preset").value = activePreset(settings);
   $("enabled").checked = settings.enabled;
   $("mode").value = settings.mode;
   $("replacePack").value = settings.replacePack;
+  $("placeholderInfo").value = settings.placeholderInfo;
   $("packBox").style.display = settings.mode === "replace" ? "" : "none";
   $("target").value = settings.target;
   $("scope").value = settings.scope;
   $("articleOverlay").checked = settings.articleOverlay;
   $("matchAttributes").checked = settings.matchAttributes;
   for (const k of LISTS) $(k).value = settings[k].join("\n");
-  $("host").textContent = host || "this site";
+  $("host").textContent = host || t("this_site");
   $("siteOff").checked = settings.disabledSites.includes(host);
   $("siteOff").disabled = !host;
 }
@@ -58,52 +55,40 @@ function render() {
 async function loadCount(tabId) {
   try {
     const res = await chrome.tabs.sendMessage(tabId, { type: "deafd-count" });
-    $("count").textContent = res.blocked ? "This page is blocked" : res.count ? `${res.count} item(s) hidden on this page` : "Nothing hidden on this page";
+    $("count").textContent = res.blocked ? t("count_blocked") : res.count ? t("count_some", String(res.count)) : t("count_none");
   } catch {
-    $("count").textContent = "Not active on this page";
+    $("count").textContent = t("count_inactive");
   }
 }
 
 (async () => {
+  localize();
   settings = await chrome.storage.sync.get(DEAFD_DEFAULTS);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
-    host = new URL(tab.url).hostname;
+    const u = new URL(tab.url);
+    host = /^https?:$/.test(u.protocol) ? u.hostname : "";
   } catch {
     host = "";
   }
   render();
   if (tab) loadCount(tab.id);
 
+  $("preset").onchange = (e) => {
+    if (PRESETS[e.target.value]) {
+      save(PRESETS[e.target.value]);
+      render();
+    }
+  };
+  $("fullTab").onclick = () => chrome.runtime.openOptionsPage();
   $("enabled").onchange = (e) => save({ enabled: e.target.checked });
   $("target").onchange = (e) => save({ target: e.target.value });
   $("mode").onchange = (e) => {
     save({ mode: e.target.value });
     render();
   };
+  $("placeholderInfo").onchange = (e) => save({ placeholderInfo: e.target.value });
   $("replacePack").onchange = (e) => save({ replacePack: e.target.value });
-  refreshImgCount();
-  $("uploadBtn").onclick = () => $("upload").click();
-  $("upload").onchange = async (e) => {
-    const have = await refreshImgCount();
-    const room = MAX_IMAGES - have.length;
-    const added = [];
-    for (const f of [...e.target.files].slice(0, Math.max(room, 0))) {
-      try { added.push(await downscale(f)); } catch { /* skip unreadable file */ }
-    }
-    e.target.value = "";
-    if (!added.length) return flash(room <= 0 ? "Limit reached" : "No valid pictures");
-    await chrome.storage.local.set({ customImages: [...have, ...added] });
-    save({ replacePack: "custom" });
-    render();
-    refreshImgCount();
-    flash(`Added ${added.length}`);
-  };
-  $("clearImgs").onclick = async () => {
-    await chrome.storage.local.set({ customImages: [] });
-    refreshImgCount();
-    flash("Cleared");
-  };
   $("articleOverlay").onchange = (e) => save({ articleOverlay: e.target.checked });
   $("matchAttributes").onchange = (e) => save({ matchAttributes: e.target.checked });
   $("scope").onchange = (e) => save({ scope: e.target.value });
@@ -113,11 +98,11 @@ async function loadCount(tabId) {
   };
   $("save").onclick = () => {
     save(Object.fromEntries(LISTS.map((k) => [k, lines(k)])));
-    flash("Saved");
+    flash(t("status_saved"));
   };
   $("reset").onclick = () => {
     save(Object.fromEntries(LISTS.map((k) => [k, DEAFD_DEFAULTS[k]])));
     render();
-    flash("Reset");
+    flash(t("status_reset"));
   };
 })();

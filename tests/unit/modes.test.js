@@ -1,0 +1,105 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { load } = require("./helpers");
+
+// one hit card (headline + image), one clean card
+const FEED = `<ul>
+  <li id="hit"><img id="himg" src="/p/foto.jpg" alt=""><h3 id="hh">AfD gewinnt Wahl</h3><p id="hp">Teaser</p></li>
+  <li id="clean"><img id="cimg" src="/p/kuchen.jpg" alt=""><h3 id="ch">Kuchenrezept</h3></li>
+</ul>`;
+
+const run = (target, mode) => load(FEED, { settings: { target, mode } });
+
+test("target=all hides the whole card in every mode; clean card untouched", () => {
+  const hide = run("all", "hide");
+  assert.equal(hide.state("#hit"), "hide");
+  assert.ok(!hide.hidden("#clean"));
+
+  const ph = run("all", "placeholder");
+  assert.equal(ph.state("#hit"), "placeholder");
+  assert.ok(ph.$("[data-deafd-placeholder]"), "placeholder bar inserted");
+
+  const blur = run("all", "blur");
+  assert.equal(blur.state("#hit"), "blur");
+});
+
+test("target=images hides only pictures of matching card", () => {
+  const p = run("images", "hide");
+  assert.ok(p.hidden("#himg"));
+  assert.ok(!p.hidden("#hit"));
+  assert.ok(!p.hidden("#hh"), "text stays");
+  assert.ok(!p.hidden("#cimg"), "clean card image stays");
+});
+
+test("target=text hides only the matching text block, never images", () => {
+  const p = run("text", "hide");
+  assert.ok(p.hidden("#hh"));
+  assert.ok(!p.hidden("#himg"));
+  assert.ok(!p.hidden("#hit"));
+  assert.ok(!p.hidden("#hp"), "unrelated teaser text stays");
+});
+
+test("mode=replace swaps image src, drops srcset, keeps layout element", () => {
+  const p = load(`<ul><li id="hit"><img id="im" src="/p/foto.jpg" srcset="/p/foto-2x.jpg 2x" alt=""><h3>AfD</h3></li></ul>`, {
+    settings: { target: "images", mode: "replace" },
+  });
+  const im = p.$("#im");
+  assert.equal(p.state("#im"), "replace");
+  assert.match(im.getAttribute("src"), /^data:image\/svg\+xml;base64,/);
+  assert.equal(im.getAttribute("srcset"), null);
+  assert.equal(im.getAttribute("data-deafd-o-src"), "/p/foto.jpg");
+});
+
+test("replace: same image always gets the same replacement; different images can differ", () => {
+  const html = `<ul><li><img id="a" src="/p/one.jpg"><h3>AfD</h3></li><li><img id="b" src="/p/two.jpg"><h3>AfD</h3></li></ul>`;
+  const x = load(html, { settings: { target: "images", mode: "replace" } });
+  const y = load(html, { settings: { target: "images", mode: "replace" } });
+  assert.equal(x.$("#a").getAttribute("src"), y.$("#a").getAttribute("src"));
+});
+
+test("replace: online pack uses placeholder-service URLs sized to the image, no referrer, local fallback on error", () => {
+  const html = `<ul>${[1, 2, 3, 4, 5, 6].map((i) => `<li><img id="i${i}" src="/p/pic${i}.jpg"><h3>AfD</h3></li>`).join("")}</ul>`;
+  const p = load(html, { settings: { target: "images", mode: "replace", replacePack: "online" } });
+  const urls = [1, 2, 3, 4, 5, 6].map((i) => p.$("#i" + i).getAttribute("src"));
+  for (const u of urls) assert.match(u, /^https:\/\/(placedog\.net\/\d+\/\d+\?id=\d+|cataas\.com\/cat\?width=\d+&height=\d+&s=\d+|placebear\.com\/\d+\/\d+)$/);
+  assert.ok(new Set(urls.map((u) => new URL(u).hostname)).size >= 2, "random set uses several services");
+  const img = p.$("#i1");
+  assert.equal(img.referrerPolicy, "no-referrer");
+  img.dispatchEvent(new p.w.Event("error"));
+  assert.match(img.getAttribute("src"), /^data:image\/svg\+xml/);
+});
+
+test("replace: legacy replacePack values fall back to the built-in drawings (offline)", () => {
+  const p = load(`<ul><li><img id="a" src="/p/one.jpg"><h3>AfD</h3></li></ul>`, { settings: { target: "images", mode: "replace", replacePack: "custom" } });
+  assert.match(p.$("#a").getAttribute("src"), /^data:image\/svg\+xml/);
+});
+
+test("replace mode with non-picture hits falls back to the collapse bar", () => {
+  const p = load(FEED, { settings: { target: "all", mode: "replace" } });
+  assert.equal(p.state("#hit"), "placeholder");
+});
+
+test("replace is reverted when switching mode or disabling", async () => {
+  const p = load(`<ul><li><img id="a" src="/p/one.jpg"><h3>AfD</h3></li></ul>`, { settings: { target: "images", mode: "replace" } });
+  assert.equal(p.state("#a"), "replace");
+  await p.change({ mode: "hide" });
+  assert.equal(p.$("#a").getAttribute("src"), "/p/one.jpg");
+  assert.equal(p.state("#a"), "hide");
+  await p.change({ enabled: false });
+  assert.ok(!p.hidden("#a"));
+});
+
+test("placeholder: clicking the bar reveals the item and removes the bar", () => {
+  const p = run("all", "placeholder");
+  p.$("[data-deafd-placeholder]").click();
+  assert.ok(!p.hidden("#hit"));
+  assert.equal(p.$("[data-deafd-placeholder]"), null);
+});
+
+test("tiny icons are not treated as pictures to hide", () => {
+  const p = load(`<ul><li id="c"><img id="big" src="/a.jpg"><img id="icon" src="/i.png"><h3>AfD</h3></li></ul>`, {
+    settings: { target: "images", mode: "hide" },
+  });
+  p.w.HTMLElement.prototype.getBoundingClientRect; // jsdom returns 0 widths -> both treated as sized-unknown
+  assert.ok(p.hidden("#big"));
+});

@@ -2,95 +2,181 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>DeAfD</title>
+  <title data-i18n="ext_name">DeAfD</title>
   <style>
-    body { width: 320px; margin: 0; padding: 14px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; }
-    h1 { font-size: 15px; margin: 0 0 2px; }
-    .count { color: #666; margin-bottom: 12px; }
-    label.row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; gap: 8px; }
-    select, textarea { font: inherit; }
-    textarea { width: 100%; box-sizing: border-box; height: 110px; margin-top: 4px; }
-    details { margin: 8px 0; }
-    summary { cursor: pointer; font-weight: 600; }
+    :root {
+      --bg: #f3f4f7; --card: #ffffff; --text: #1b1d22; --muted: #6b7280; --line: #e3e5ea;
+      --accent: #2f6fed; --accent-text: #ffffff; --field: #f6f7fa; --ok: #1f8a4c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #16171a; --card: #212329; --text: #eceef2; --muted: #9ba1ad; --line: #30333b;
+              --accent: #6b9bff; --accent-text: #0d1424; --field: #2a2d35; --ok: #5fd08d; }
+    }
+    * { box-sizing: border-box; }
+    body { width: 380px; margin: 0; padding: 12px; background: var(--bg); color: var(--text);
+           font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @media (min-width: 600px) { body { width: auto; max-width: 520px; margin: 0 auto; padding: 28px 16px 48px; } }
+
+    .brand { background: #faf6ee; border-radius: 14px; padding: 10px 16px; display: flex; justify-content: center;
+             border: 1px solid var(--line); position: relative; overflow: hidden; }
+    .brand::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+      background: linear-gradient(90deg,#f0423a,#f7941d,#f6d51f,#4cb944,#2eb7e6,#3b6fe0,#8a46c6); }
+    .logo { height: 52px; width: auto; display: block; margin-top: 4px; }
+    .count { margin: 10px 2px 12px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 10px; margin-bottom: 12px; }
+    .card h2 { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 2px; }
+    .preset { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+              border-radius: 12px; padding: 10px 14px 8px; margin-bottom: 12px; }
+    .preset label.row { margin: 0; font-weight: 600; }
+
+    label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+    .card label.row + label.row, .card > label.row + #packBox { border-top: 1px solid var(--line); }
+    .hint { color: var(--muted); font-size: 11.5px; margin: 0 0 6px; }
+
+    select { appearance: none; -webkit-appearance: none; font: inherit; color: var(--text); background: var(--field);
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 28px 6px 10px; max-width: 62%; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239ba1ad' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; }
+    select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0;
+      border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; }
+    input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+    input[type=checkbox]:checked { background: var(--accent); }
+    input[type=checkbox]:checked::after { transform: translateX(16px); }
+    input[type=checkbox]:disabled { opacity: .4; cursor: default; }
+
+    details { border-top: 1px solid var(--line); padding: 8px 0 4px; }
+    details:first-of-type { border-top: 0; }
+    summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+    textarea { width: 100%; height: 110px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text);
+      background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
     textarea.small { height: 64px; }
-    .hint { color: #777; font-size: 11px; margin: 2px 0 6px; }
-    .buttons { display: flex; gap: 8px; margin-top: 6px; }
-    button { font: inherit; padding: 5px 10px; cursor: pointer; }
-    #status { color: #2a7d2a; font-size: 11px; height: 14px; margin-top: 4px; }
-    @media (prefers-color-scheme: dark) { body { background: #202124; color: #e8eaed; } .count, .hint { color: #9aa0a6; } }
+    @media (min-width: 600px) { textarea { height: 150px; } textarea.small { height: 90px; } }
+
+    .buttons { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    button { font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+    button:hover { filter: brightness(1.06); }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; }
+    button.link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 2px; font-size: 12px; }
+    #status { color: var(--ok); font-size: 12px; min-width: 60px; }
+    footer { text-align: center; margin-top: 4px; }
+    #packBox .hint { padding-top: 2px; }
   </style>
 </head>
 <body>
-  <h1>DeAfD</h1>
+  <header class="brand">
+    <img class="logo" src="icons/logo.png" alt="DeAfD">
+  </header>
   <div class="count" id="count">&nbsp;</div>
 
-  <label class="row">Enabled <input type="checkbox" id="enabled"></label>
-  <label class="row">Disable on <span id="host"></span> <input type="checkbox" id="siteOff"></label>
-  <label class="row">Block
+  <div class="preset">
+    <label class="row"><span data-i18n="popup_preset"></span>
+      <select id="preset">
+        <option value="collapse" data-i18n="preset_collapse"></option>
+        <option value="strict" data-i18n="preset_strict"></option>
+        <option value="animals" data-i18n="preset_animals"></option>
+        <option value="animalPhotos" data-i18n="preset_animalPhotos"></option>
+        <option value="imagesOnly" data-i18n="preset_imagesOnly"></option>
+        <option value="textOnly" data-i18n="preset_textOnly"></option>
+        <option value="custom" data-i18n="preset_custom"></option>
+      </select>
+    </label>
+    <div class="hint" data-i18n="preset_hint"></div>
+  </div>
+
+  <section class="card">
+  <label class="row"><span data-i18n="enabled"></span> <input type="checkbox" id="enabled"></label>
+  <label class="row"><span><span data-i18n="disable_on"></span> <span id="host"></span></span> <input type="checkbox" id="siteOff"></label>
+  </section>
+
+  <section class="card">
+  <h2 data-i18n="sec_behavior"></h2>
+  <label class="row"><span data-i18n="block"></span>
     <select id="target">
-      <option value="all">Everything (text + images)</option>
-      <option value="images">Images &amp; videos only</option>
-      <option value="text">Text only</option>
+      <option value="all" data-i18n="target_all"></option>
+      <option value="images" data-i18n="target_images"></option>
+      <option value="text" data-i18n="target_text"></option>
     </select>
   </label>
-  <label class="row">When found
+  <label class="row"><span data-i18n="when_found"></span>
     <select id="mode">
-      <option value="placeholder">Collapse (click to show)</option>
-      <option value="hide">Hide completely</option>
-      <option value="blur">Blur (click to show)</option>
-      <option value="replace">Replace pictures</option>
+      <option value="placeholder" data-i18n="mode_placeholder"></option>
+      <option value="hide" data-i18n="mode_hide"></option>
+      <option value="blur" data-i18n="mode_blur"></option>
+      <option value="replace" data-i18n="mode_replace"></option>
+    </select>
+  </label>
+  <label class="row"><span data-i18n="collapse_shows"></span>
+    <select id="placeholderInfo">
+      <option value="hover" data-i18n="info_hover"></option>
+      <option value="headline" data-i18n="info_headline"></option>
+      <option value="label" data-i18n="info_label"></option>
+      <option value="minimal" data-i18n="info_minimal"></option>
     </select>
   </label>
   <div id="packBox">
-    <label class="row">Replace with
+    <label class="row"><span data-i18n="replace_with"></span>
       <select id="replacePack">
-        <option value="animals">Cute animals</option>
-        <option value="custom">My own pictures</option>
+        <option value="animals" data-i18n="pack_animals"></option>
+        <option value="online" data-i18n="pack_online"></option>
       </select>
     </label>
-    <div class="hint">Non-picture items are collapsed instead. Own pictures stay on this device.</div>
-    <div class="buttons">
-      <input type="file" id="upload" accept="image/*" multiple hidden>
-      <button id="uploadBtn">Add pictures…</button>
-      <button id="clearImgs">Clear</button>
-      <span id="imgCount" class="hint"></span>
-    </div>
+    <div class="hint" data-i18n="pack_hint"></div>
   </div>
-  <label class="row">Match
+  </section>
+
+  <section class="card">
+  <h2 data-i18n="sec_matching"></h2>
+  <label class="row"><span data-i18n="match"></span>
     <select id="scope">
-      <option value="headlines">Headlines &amp; titles</option>
-      <option value="everything">Any mention</option>
+      <option value="headlines" data-i18n="scope_headlines"></option>
+      <option value="everything" data-i18n="scope_everything"></option>
     </select>
   </label>
 
-  <label class="row">Hide whole articles <input type="checkbox" id="articleOverlay"></label>
-  <label class="row">Match link URLs, images, alt text <input type="checkbox" id="matchAttributes"></label>
+  <label class="row"><span data-i18n="hide_articles"></span> <input type="checkbox" id="articleOverlay"></label>
+  <label class="row"><span data-i18n="match_attrs"></span> <input type="checkbox" id="matchAttributes"></label>
 
+  </section>
+
+  <section class="card">
+  <h2 data-i18n="sec_lists"></h2>
   <details open>
-    <summary>Keywords</summary>
-    <div class="hint">One per line. Terms like "AfD" match case-sensitively.</div>
+    <summary data-i18n="keywords"></summary>
+    <div class="hint" data-i18n="keywords_hint"></div>
     <textarea id="keywords" spellcheck="false"></textarea>
   </details>
   <details>
-    <summary>Blocked domains</summary>
-    <div class="hint">Links to these sites are hidden; visiting them is blocked. e.g. example.com</div>
+    <summary data-i18n="names"></summary>
+    <div class="hint" data-i18n="names_hint"></div>
+    <textarea id="names" spellcheck="false"></textarea>
+  </details>
+  <details>
+    <summary data-i18n="block_domains"></summary>
+    <div class="hint" data-i18n="block_domains_hint"></div>
     <textarea id="blockDomains" class="small" spellcheck="false"></textarea>
   </details>
   <details>
-    <summary>Blocked URL paths</summary>
-    <div class="hint">Links containing this in their path are hidden. "*" = wildcard. e.g. /thema/afd</div>
+    <summary data-i18n="block_paths"></summary>
+    <div class="hint" data-i18n="block_paths_hint"></div>
     <textarea id="blockPaths" class="small" spellcheck="false"></textarea>
   </details>
   <details>
-    <summary>Exceptions</summary>
-    <div class="hint">Never hide an item that also contains one of these terms.</div>
+    <summary data-i18n="exclusions"></summary>
+    <div class="hint" data-i18n="exclusions_hint"></div>
     <textarea id="exclusions" class="small" spellcheck="false"></textarea>
   </details>
   <div class="buttons">
-    <button id="save">Save lists</button>
-    <button id="reset">Reset to defaults</button>
+    <button id="save" class="primary" data-i18n="save_lists"></button>
+    <button id="reset" data-i18n="reset_defaults"></button>
+    <span id="status"></span>
   </div>
-  <div id="status"></div>
+  </section>
+
+  <footer><button id="fullTab" class="link" data-i18n="open_full_tab"></button></footer>
 
   <script src="defaults.js"></script>
   <script src="popup.js"></script>
