@@ -20,12 +20,13 @@ const need = (names) => {
 
 // ---- Chrome Web Store (API v1.1) ---------------------------------------------------------
 async function chrome({ fetch = globalThis.fetch, publish = false, dry = false } = {}) {
-  if (!dry) need(["CWS_CLIENT_ID", "CWS_CLIENT_SECRET", "CWS_REFRESH_TOKEN", "CWS_EXTENSION_ID"]);
-  const id = process.env.CWS_EXTENSION_ID || "<extension id>";
+  // no CWS_EXTENSION_ID yet: the first upload creates the item and prints its id
+  if (!dry) need(["CWS_CLIENT_ID", "CWS_CLIENT_SECRET", "CWS_REFRESH_TOKEN"]);
+  const id = process.env.CWS_EXTENSION_ID;
   const file = zipFor("chrome");
   const calls = [
-    { name: "upload", method: "PUT", url: `https://www.googleapis.com/upload/chromewebstore/v1.1/items/${id}?uploadType=media` },
-    ...(publish ? [{ name: "publish", method: "POST", url: `https://www.googleapis.com/chromewebstore/v1.1/items/${id}/publish` }] : []),
+    { name: "upload", method: id ? "PUT" : "POST", url: `https://www.googleapis.com/upload/chromewebstore/v1.1/items${id ? "/" + id : ""}?uploadType=media` },
+    ...(publish && id ? [{ name: "publish", method: "POST", url: `https://www.googleapis.com/chromewebstore/v1.1/items/${id}/publish` }] : []),
   ];
   if (dry) return calls;
   const tok = await fetch("https://oauth2.googleapis.com/token", {
@@ -45,6 +46,7 @@ async function chrome({ fetch = globalThis.fetch, publish = false, dry = false }
     const res = await fetch(c.url, { method: c.method, headers, body: c.name === "upload" ? fs.readFileSync(file) : undefined });
     const json = await res.json();
     results.push({ name: c.name, json });
+    if (!id && c.name === "upload" && json.id) console.error(`created item ${json.id}: set CWS_EXTENSION_ID=${json.id} for the next uploads and finish the listing in the dashboard`);
     if (json.uploadState === "FAILURE" || (json.status && json.status.some && json.status.some((s) => s !== "OK" && s !== "ITEM_PENDING_REVIEW"))) {
       throw new Error(`Chrome Web Store ${c.name} failed: ${JSON.stringify(json)}`);
     }

@@ -27,3 +27,21 @@ test("AMO JWT is HS256, short-lived and verifiable with the secret", () => {
   assert.equal(body.exp - body.iat, 60);
   assert.equal(s, crypto.createHmac("sha256", "s3cret").update(`${h}.${b}`).digest("base64url"));
 });
+
+test("cws-token builds an offline consent URL for the web store scope", () => {
+  const { authUrl, SCOPE } = require("../../scripts/cws-token");
+  const u = new URL(authUrl("abc"));
+  assert.equal(u.searchParams.get("scope"), SCOPE);
+  assert.equal(u.searchParams.get("access_type"), "offline");
+  assert.equal(u.searchParams.get("client_id"), "abc");
+});
+
+test("chrome upload without an extension id creates the item (POST), with one it updates (PUT)", async () => {
+  const keep = process.env.CWS_EXTENSION_ID;
+  delete process.env.CWS_EXTENSION_ID;
+  assert.equal((await chrome({ dry: true }))[0].method, "POST");
+  process.env.CWS_EXTENSION_ID = "abcd";
+  const c = await chrome({ dry: true, publish: true });
+  assert.deepEqual(c.map((x) => x.method), ["PUT", "POST"]);
+  if (keep === undefined) delete process.env.CWS_EXTENSION_ID; else process.env.CWS_EXTENSION_ID = keep;
+});
