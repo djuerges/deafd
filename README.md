@@ -14,7 +14,7 @@
 
 ## Deutsch
 
-Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare, Suchergebnisse, Bilder) auf den Seiten ausblendet, die du besuchst. Läuft komplett lokal, ohne Tracking.
+Browser-Erweiterung für Chrome (auch Edge, Brave), Firefox und Safari, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare, Suchergebnisse, Bilder) auf den Seiten ausblendet, die du besuchst. Läuft komplett lokal, ohne Tracking.
 
 <table>
   <tr>
@@ -40,9 +40,13 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
 
 ### Schnellstart
 
-1. `chrome://extensions` öffnen und den Entwicklermodus aktivieren
-2. „Entpackte Erweiterung laden" und den Ordner `extension/` wählen
-3. Das Symbol anheften (Puzzle-Symbol in der Symbolleiste) und bei Bedarf unter **Voreinstellung** umschalten
+Aus dem Quellcode (bis die Store-Einträge online sind):
+
+- **Chrome / Edge / Brave:** `chrome://extensions` öffnen, Entwicklermodus aktivieren, „Entpackte Erweiterung laden" und den Ordner `extension/` wählen.
+- **Firefox (ab 128):** `npm run build:firefox`, dann `about:debugging#/runtime/this-firefox` → „Temporäres Add-on laden" → `dist/firefox/manifest.json`. Beim Installieren wird der Zugriff auf Webseiten abgefragt.
+- **Safari (macOS):** `safari/DeAfD/DeAfD.xcodeproj` in Xcode öffnen, Team einstellen, starten und die Erweiterung in den Safari-Einstellungen aktivieren (siehe `safari/README.md`).
+
+Danach das Symbol anheften (Puzzle-Symbol in der Symbolleiste) und bei Bedarf unter **Voreinstellung** umschalten.
 
 ### Voreinstellungen
 
@@ -106,14 +110,15 @@ Die End-to-End-Tests brauchen Chrome for Testing (`npx playwright install chromi
 </details>
 
 <details>
-<summary><b>Chrome Web Store</b></summary>
+<summary><b>Veröffentlichen (Chrome, Firefox, Safari)</b></summary>
 
 ```bash
-python3 scripts/make_icons.py   # nur nötig, wenn sich die Icons ändern (überschreibt die aktuellen Logo-Icons!)
-./scripts/package.sh            # -> dist/deafd-<version>.zip
+npm run build           # -> dist/deafd-chrome-<version>.zip und dist/deafd-firefox-<version>.zip
+npm run build:safari    # prüft das Xcode-Projekt; Release über Product → Archive in Xcode
 ```
 
-Die ZIP-Datei im [Developer Dashboard](https://chrome.google.com/webstore/devconsole) hochladen. `PRIVACY.md` dient als Datenschutzerklärung, `assets/` enthält Grafiken für den Store-Eintrag.
+- Chrome: ZIP im [Developer Dashboard](https://chrome.google.com/webstore/devconsole) hochladen. Firefox: ZIP bei [addons.mozilla.org](https://addons.mozilla.org/developers/). Safari: Archiv über App Store Connect.
+- `PRIVACY.md` dient als Datenschutzerklärung, Texte und Grafiken für die Einträge liegen in `docs/store/` und `assets/store/`. Aufbau und Unterschiede der Plattformen: `docs/platforms.md`.
 
 </details>
 
@@ -121,7 +126,7 @@ Die ZIP-Datei im [Developer Dashboard](https://chrome.google.com/webstore/devcon
 
 ## English
 
-Chrome extension that hides AfD content (headlines, posts, videos, comments, search results, images) on the sites you browse. Runs entirely locally, no tracking.
+Browser extension for Chrome (also Edge, Brave), Firefox and Safari that hides AfD content (headlines, posts, videos, comments, search results, images) on the sites you browse. Runs entirely locally, no tracking.
 
 <table>
   <tr>
@@ -147,9 +152,13 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
 
 ### Quick start
 
-1. Open `chrome://extensions` and enable Developer mode
-2. Load unpacked and select the `extension/` folder
-3. Pin the icon (puzzle icon in the toolbar) and switch the **Preset** if you like
+From source (until the store listings are live):
+
+- **Chrome / Edge / Brave:** open `chrome://extensions`, enable Developer mode, "Load unpacked" and select the `extension/` folder.
+- **Firefox (128+):** `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" → `dist/firefox/manifest.json`. Firefox asks for access to websites on install.
+- **Safari (macOS):** open `safari/DeAfD/DeAfD.xcodeproj` in Xcode, set your team, run it and enable the extension in Safari settings (see `safari/README.md`).
+
+Then pin the icon (puzzle icon in the toolbar) and switch the **Preset** if you like.
 
 ### Presets
 
@@ -213,14 +222,15 @@ The end-to-end tests need Chrome for Testing (`npx playwright install chromium`,
 </details>
 
 <details>
-<summary><b>Chrome Web Store</b></summary>
+<summary><b>Publishing (Chrome, Firefox, Safari)</b></summary>
 
 ```bash
-python3 scripts/make_icons.py   # only if you change icons (overwrites the current logo icons!)
-./scripts/package.sh            # -> dist/deafd-<version>.zip
+npm run build           # -> dist/deafd-chrome-<version>.zip and dist/deafd-firefox-<version>.zip
+npm run build:safari    # checks the Xcode project; release via Product → Archive in Xcode
 ```
 
-Upload the zip in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Use `PRIVACY.md` as the privacy policy and `assets/` for listing graphics.
+- Chrome: upload the zip in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Firefox: upload the zip at [addons.mozilla.org](https://addons.mozilla.org/developers/). Safari: archive and upload through App Store Connect.
+- `PRIVACY.md` serves as the privacy policy; listing texts and graphics are in `docs/store/` and `assets/store/`. Structure and platform differences: `docs/platforms.md`.
 
 </details>
 
