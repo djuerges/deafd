@@ -98,6 +98,7 @@ scripts/test.sh          # Unit-Tests (jsdom) + End-to-End-Tests (echtes Chrome 
 scripts/dev-browser.sh   # öffnet ein Chrome mit der Erweiterung und Testseiten
 node scripts/screenshots.js   # erzeugt die Screenshots (de + en) neu
 node scripts/update-names.js  # aktualisiert die Abgeordnetenlisten (Bundestag + Landtage) in defaults.js
+npm run build            # Pakete für Chrome und Firefox (dist/); npm run build:safari prüft das Xcode-Projekt (siehe docs/platforms.md)
 ```
 
 Die End-to-End-Tests brauchen Chrome for Testing (`npx playwright install chromium` oder `CHROME_BIN` setzen); das normale Chrome ab Version 137 ignoriert `--load-extension`.
@@ -204,6 +205,7 @@ scripts/test.sh          # unit tests (jsdom) + end-to-end tests (real Chrome fo
 scripts/dev-browser.sh   # opens a Chrome with the extension and test pages
 node scripts/screenshots.js   # regenerates the screenshots (de + en)
 node scripts/update-names.js  # refreshes the member-of-parliament names (Bundestag + Landtage) in defaults.js
+npm run build            # Chrome and Firefox packages (dist/); npm run build:safari checks the Xcode project (see docs/platforms.md)
 ```
 
 The end-to-end tests need Chrome for Testing (`npx playwright install chromium`, or set `CHROME_BIN`); branded Chrome 137+ ignores `--load-extension`.
