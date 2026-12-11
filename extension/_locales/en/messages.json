@@ -14,6 +14,9 @@
   "preset_strict": {
     "message": "Strict: hide everything"
   },
+  "preset_blur": {
+    "message": "Blur (click to show)"
+  },
   "preset_animals": {
     "message": "Images → cute animals (built-in drawings)"
   },

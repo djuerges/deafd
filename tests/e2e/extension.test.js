@@ -381,3 +381,37 @@ test("popup: dependent options adjust each other and grey out rows that have no 
   assert.equal(await pop.isDisabled("#articleOverlay"), false);
   await pop.close();
 });
+
+test("hidden items stay hidden even when the site forces display with !important (taz / Bulma .is-block)", { skip }, async () => {
+  await setSettings({ mode: "hide", target: "images" });
+  const p = await open("/grid");
+  await p.evaluate(() => {
+    const st = document.createElement("style");
+    st.textContent = ".is-block { display: block !important } .is-flex { display: flex !important }";
+    document.head.append(st);
+    const a = document.createElement("article");
+    a.id = "bulma";
+    a.innerHTML = '<picture class="is-block" id="pic"><img src="/img/foto1.svg" alt="Weidel im Interview"></picture><h3>Neutral</h3>';
+    document.body.append(a);
+  });
+  await p.waitForTimeout(400);
+  const d = await p.evaluate(() => getComputedStyle(document.getElementById("pic")).display);
+  assert.equal(d, "none", "picture display: " + d);
+  await p.close();
+});
+
+test("popup: blur preset blurs matching cards and keeps them in place", { skip }, async () => {
+  const pop = await popup();
+  await pop.selectOption("#preset", "blur");
+  assert.equal(await pop.inputValue("#mode"), "blur");
+  assert.equal(await pop.inputValue("#target"), "all");
+  await pop.close();
+  const p = await open("/");
+  const states = await p.evaluate(() => [...document.querySelectorAll("article")].map((a) => a.getAttribute("data-deafd")));
+  assert.equal(states[0], "blur");
+  assert.equal(states[3], null); // cake stays untouched
+  assert.equal(await p.locator("[data-deafd-placeholder]").count(), 0);
+  const filter = await p.evaluate(() => getComputedStyle(document.querySelector("article[data-deafd=blur]")).filter);
+  assert.match(filter, /blur/);
+  await p.close();
+});

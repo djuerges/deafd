@@ -179,3 +179,24 @@ test("links to the same URL far apart are not merged into a huge block", () => {
   assert.ok(p.hidden("#t") || p.hidden("#t a"));
   assert.ok(!p.hidden("#m"));
 });
+
+test("teaser summary that names the party hides the card (and its picture) even if the headline is neutral", () => {
+  const html = `<div>
+    <article class="zon-teaser" id="a"><img src="/img/foto.jpg" alt="Menschen im Saal"><h3>Küsst die Faschisten, wo ihr sie trefft!</h3>
+      <p>Ulrich Siegmund war am Donnerstag erstmals bei der Ministerpräsidentenkonferenz. Wie soll man mit Rechtsextremen umgehen? Ein historischer Vorschlag.</p></article>
+    <article class="zon-teaser" id="b"><img src="/img/foto2.jpg" alt="Hafen"><h3>Hafen wird ausgebaut</h3><p>Die Stadt investiert in neue Kräne und Gleise für den Containerumschlag.</p></article>
+  </div>`;
+  const all = load(html, { settings: { mode: "hide" } });
+  assert.ok(all.hidden("#a"));
+  assert.ok(!all.hidden("#b"));
+  // images-only: the picture of the matching teaser goes, the headline text stays
+  const img = load(html, { settings: { mode: "hide", target: "images" } });
+  assert.ok(img.hidden("#a img") || img.state("#a img") !== null);
+  assert.ok(!img.hidden("#b img"));
+});
+
+test("a long article body that mentions the party once is not a teaser summary", () => {
+  const body = "Der Bericht beschreibt die Lage in der Stadt. ".repeat(12) + "Die AfD kam nur am Rande vor. " + "Weitere Details folgen später. ".repeat(10);
+  const p = load(`<article id="a"><h1>Stadtentwicklung</h1><p id="p">${body}</p></article>`, { settings: { mode: "hide" } });
+  assert.ok(!p.hidden("#a") && !p.hidden("#p"));
+});

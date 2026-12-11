@@ -10,6 +10,7 @@ One click switches several options at once. If you change a single option afterw
 |---|---|
 | Collapse, headline on hover | Default. Matching items become a small bar; hover shows the headline, click shows the item. |
 | Strict: hide everything | Hides items completely, matches any mention (not just headlines), blocks whole articles. |
+| Blur (click to show) | Matching items stay in place but are blurred and slightly faded; click shows the item. Layout does not move. |
 | Images → cute animals (built-in drawings) | Keeps the text, swaps matching pictures for built-in animal drawings (works offline). |
 | Images → random animal photos (online) | Same, with random animal photos linked from placedog.net, cataas.com and placebear.com. |
 | Hide images only | Matching pictures disappear, text stays. |

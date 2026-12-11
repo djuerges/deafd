@@ -43,6 +43,7 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
 |---|---|
 | Einklappen, Schlagzeile beim Darüberfahren | Standard: kleine Leiste, Vorschau beim Darüberfahren |
 | Strikt: alles ausblenden | Nichts bleibt sichtbar, jede Erwähnung zählt |
+| Verpixeln (Klick zum Anzeigen) | Treffer bleiben stehen, aber unscharf; Klick zeigt sie |
 | Bilder → süße Tiere | Text bleibt, Bilder werden durch Tierzeichnungen ersetzt |
 | Bilder → zufällige Tierfotos (online) | Wie oben, mit Fotos aus dem Netz (opt-in) |
 | Nur Bilder ausblenden / Nur Text | Genau eine Hälfte der Treffer |
@@ -145,6 +146,7 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
 |---|---|
 | Collapse, headline on hover | Default: small bar, preview on hover |
 | Strict: hide everything | Nothing stays visible, any mention counts |
+| Blur (click to show) | Matches stay in place but blurred; click reveals them |
 | Images → cute animals | Text stays, pictures become animal drawings |
 | Images → random animal photos (online) | Same, with photos from the web (opt-in) |
 | Hide images only / Text only | Exactly one half of each match |

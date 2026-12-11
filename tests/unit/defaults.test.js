@@ -115,3 +115,16 @@ test("every preset is a consistent combination", () => {
     assert.deepEqual(dep(p, "target"), {}, name);
   }
 });
+
+test("popup preset list and PRESETS stay in sync (incl. blur)", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const root = path.join(__dirname, "..", "..", "extension");
+  const html = fs.readFileSync(path.join(root, "popup.html"), "utf8");
+  const sel = html.slice(html.indexOf('<select id="preset">'), html.indexOf("</select>", html.indexOf('<select id="preset">')));
+  const opts = [...sel.matchAll(/value="([^"]+)"/g)].map((m) => m[1]).filter((v) => v !== "custom");
+  const src = fs.readFileSync(path.join(root, "popup.js"), "utf8");
+  const presets = new Function(DEFAULTS_SRC + "; " + src.slice(src.indexOf("const PRESETS"), src.indexOf("const activePreset")) + "; return PRESETS;")();
+  assert.deepEqual(opts.sort(), Object.keys(presets).sort());
+  assert.deepEqual(presets.blur, { target: "all", mode: "blur", scope: "headlines", articleOverlay: true });
+});

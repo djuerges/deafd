@@ -28,6 +28,7 @@ function save(patch, changed) {
 const PRESETS = {
   collapse: { target: "all", mode: "placeholder", placeholderInfo: "hover", scope: "headlines", articleOverlay: true },
   strict: { target: "all", mode: "hide", scope: "everything", articleOverlay: true },
+  blur: { target: "all", mode: "blur", scope: "headlines", articleOverlay: true },
   animals: { target: "images", mode: "replace", replacePack: "animals", scope: "headlines" },
   animalPhotos: { target: "images", mode: "replace", replacePack: "online", scope: "headlines" },
   imagesOnly: { target: "images", mode: "hide", scope: "headlines" },

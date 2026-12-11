@@ -14,6 +14,9 @@
   "preset_strict": {
     "message": "Strikt: alles ausblenden"
   },
+  "preset_blur": {
+    "message": "Verpixeln (Klick zum Anzeigen)"
+  },
   "preset_animals": {
     "message": "Bilder → süße Tiere (eingebaute Zeichnungen)"
   },

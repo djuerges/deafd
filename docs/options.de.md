@@ -10,6 +10,7 @@ Ein Klick stellt mehrere Optionen auf einmal um. Wer danach eine einzelne Option
 |---|---|
 | Einklappen, Schlagzeile beim Darüberfahren | Standard. Treffer werden zu einer kleinen Leiste; Darüberfahren zeigt die Schlagzeile, Klick zeigt den Inhalt. |
 | Strikt: alles ausblenden | Blendet komplett aus, prüft jede Erwähnung (nicht nur Schlagzeilen) und sperrt ganze Artikel. |
+| Verpixeln (Klick zum Anzeigen) | Treffer bleiben an ihrem Platz, sind aber verschwommen und leicht ausgeblendet; Klick zeigt den Inhalt. Das Layout verschiebt sich nicht. |
 | Bilder → süße Tiere (eingebaute Zeichnungen) | Text bleibt, Treffer-Bilder werden durch eingebaute Tierzeichnungen ersetzt (funktioniert offline). |
 | Bilder → zufällige Tierfotos (online) | Dasselbe mit zufälligen Tierfotos von placedog.net, cataas.com und placebear.com. |
 | Nur Bilder ausblenden | Treffer-Bilder verschwinden, Text bleibt. |

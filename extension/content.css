@@ -34,12 +34,13 @@ html:not([data-deafd-ready]) article,
   to { visibility: visible; }
 }
 
-[data-deafd="hide"],
-[data-deafd="placeholder"] {
+/* :not(#deafd-x) raises the specificity above site rules like Bulma's ".is-block { display: block !important }" */
+[data-deafd="hide"]:not(#deafd-x),
+[data-deafd="placeholder"]:not(#deafd-x) {
   display: none !important;
 }
 
-[data-deafd="blur"] {
+[data-deafd="blur"]:not(#deafd-x) {
   filter: blur(14px) !important;
   opacity: 0.6 !important;
   cursor: pointer !important;

@@ -106,7 +106,16 @@
 
   function inScope(el) {
     if (settings.scope === "everything") return true;
-    return !!el.closest(HEADLINE_LIKE) || (el.textContent || "").length <= 140;
+    if (el.closest(HEADLINE_LIKE)) return true;
+    const len = (el.textContent || "").length;
+    if (len <= 140) return true;
+    // teaser summaries ("Der AfD-Regierungschef nutzt seine erste ...") belong to the card's
+    // headline: a short text block inside a small card counts, article bodies do not
+    if (len <= 450) {
+      const card = el.closest(CARD_ALL);
+      if (card && !NEVER.has(card.tagName) && (card.textContent || "").length <= 1500) return true;
+    }
+    return false;
   }
 
   // Generic card detector for sites without card markup we know: an ancestor that is one of
