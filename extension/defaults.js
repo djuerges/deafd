@@ -9,7 +9,7 @@ const DEAFD_DEFAULTS = {
   // "placeholder": collapse into a click-to-show bar | "hide": remove silently (display:none) | "blur": blur, click to reveal
   // | "replace": swap pictures for other pictures (non-picture items fall back to "placeholder")
   mode: "placeholder",
-  // What the collapse bar shows: "hover" label, headline on hover | "headline" headline always | "label" label only | "minimal" thin line
+  // What the collapse bar shows: "hover" label, headline on hover | "headline" headline always | "label" label only
   placeholderInfo: "hover",
   // What to block: "all" = whole item (text + images), "images" = only pictures/videos of matching items, "text" = only the matching text
   target: "all",
@@ -70,6 +70,7 @@ const DEAFD_DEFAULTS = {
     "Alternatief voor Duitsland",
     "Alternativa para Alemania",
     "Junge Alternative",
+    "JA",
     "Generation Deutschland"
   ],
   // Politicians who are often mentioned by name only. Same matching rules as keywords.
@@ -160,6 +161,21 @@ const DEAFD_DEFAULTS = {
     "Martin Vincentz",
     "Robert Lambrou",
     "Jan Bollinger",
-    "Michael Frisch"
+    "Michael Frisch",
+    // Landesregierung Sachsen-Anhalt (Kabinett Siegmund, seit 8.12.2026).
+    // Common surnames only as full name; "Nothdurft" is rare enough alone.
+    "Laurens Nothdurft",
+    "Nothdurft",
+    "Matthias Büttner",
+    "Matthias Buettner",
+    "Peter Kurth",
+    "Gordon Köhler",
+    "Gordon Koehler",
+    "Bennet Brämer",
+    "Bennet Braemer",
+    "René Meiß",
+    "Rene Meiss",
+    "Mike Mohring",
+    "Sophie-Marie Schulz"
   ]
 };

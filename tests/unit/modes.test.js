@@ -103,3 +103,28 @@ test("tiny icons are not treated as pictures to hide", () => {
   p.w.HTMLElement.prototype.getBoundingClientRect; // jsdom returns 0 widths -> both treated as sized-unknown
   assert.ok(p.hidden("#big"));
 });
+
+test("images target also removes CSS background pictures (video thumbnails) but keeps overlaid text", () => {
+  const html = `<ul><li id="c"><div id="thumb" style="background-image:url('/p/video-thumb.jpg');width:300px;height:200px"><span id="cap">Kein Stichwort im Titel</span></div><h3>AfD gewinnt</h3></li></ul>`;
+  const p = load(html, { settings: { target: "images", mode: "hide" } });
+  assert.match(p.$("#thumb").getAttribute("data-deafd-bg"), /video-thumb\.jpg/, "original inline value is kept for restoring");
+  assert.equal(p.$("#thumb").style.getPropertyValue("background-image"), "none");
+  assert.ok(!p.hidden("#cap"), "overlay text stays");
+});
+
+test("replace mode swaps background pictures; switching mode restores them", async () => {
+  const p = load(`<ul><li><div id="thumb" style="background-image:url('/p/t.jpg')"></div><h3>AfD</h3></li></ul>`, {
+    settings: { target: "images", mode: "replace" },
+  });
+  assert.match(p.$("#thumb").style.getPropertyValue("background-image"), /data:image\/svg/);
+  await p.change({ enabled: false });
+  assert.match(p.$("#thumb").style.getPropertyValue("background-image"), /\/p\/t\.jpg/);
+  assert.equal(p.$("#thumb").hasAttribute("data-deafd-bg"), false);
+});
+
+test("iframes (embedded video players) count as pictures/videos", () => {
+  const p = load(`<ul><li><iframe id="v" src="https://player.example/embed/1" width="300" height="200"></iframe><h3>AfD</h3></li></ul>`, {
+    settings: { target: "images", mode: "hide" },
+  });
+  assert.ok(p.hidden("#v"));
+});

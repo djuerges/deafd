@@ -80,9 +80,6 @@
   "info_label": {
     "message": "Label only"
   },
-  "info_minimal": {
-    "message": "Thin line only"
-  },
   "replace_with": {
     "message": "Replace with"
   },

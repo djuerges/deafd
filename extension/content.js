@@ -148,7 +148,10 @@
   function headlineOf(el) {
     if (el.matches(MEDIA)) return el.getAttribute("alt") || t("ph_image");
     if (lastHit && el !== lastHit && el.contains(lastHit)) {
-      const h = lastHit.closest(HEADLINE_LIKE);
+      let h = lastHit.closest(HEADLINE_LIKE);
+      // a teaser link wraps heading + summary: take the heading, not the glued-together text
+      const inner = h && h.querySelector("h1,h2,h3,h4,h5,h6");
+      if (inner) h = inner;
       const src = h && el.contains(h) ? h : lastHit;
       const txt = (src.textContent || "").replace(/\s+/g, " ").trim();
       if (txt.length >= 3) return txt.length > 140 ? txt.slice(0, 140) + "…" : txt;
@@ -162,7 +165,8 @@
   }
 
   function makePlaceholder(el) {
-    const info = settings.placeholderInfo || "hover";
+    const raw = settings.placeholderInfo;
+    const info = raw === "hover" || raw === "headline" || raw === "label" ? raw : raw === "minimal" ? "label" : "hover";
     const ph = document.createElement("div");
     ph.setAttribute(PH, info);
     ph.setAttribute("role", "button");
@@ -340,7 +344,7 @@
     return el;
   }
 
-  const MEDIA = "picture, img, video";
+  const MEDIA = "picture, img, video, iframe, canvas";
   const TEXT_BLOCKS = "h1,h2,h3,h4,h5,h6,p,blockquote,figcaption";
 
   const ORIG = ["src", "srcset", "sizes"];
@@ -451,6 +455,41 @@
     top.setAttribute(ATTR, "hide");
   }
 
+  // Pictures that are CSS backgrounds (video thumbnails, hero images). Only the background is
+  // removed or replaced, text overlaid on it stays.
+  function bgElements(c) {
+    const out = [];
+    const list = [c, ...c.querySelectorAll("div, span, a, figure, section, button, li")];
+    for (let i = 0; i < list.length && i < 400; i++) {
+      const el = list[i];
+      if (el.closest(`[${PH}]`) || el.hasAttribute("data-deafd-bg")) continue;
+      const bg = getComputedStyle(el).backgroundImage;
+      if (!bg || bg === "none" || !/url\(/.test(bg)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.width < 48) continue;
+      out.push(el);
+    }
+    return out;
+  }
+
+  function swapBg(el) {
+    el.setAttribute("data-deafd-bg", el.style.getPropertyValue("background-image") || "\u0000");
+    const value =
+      settings.mode === "replace"
+        ? `url("${pickReplacement(getComputedStyle(el).backgroundImage, el)}")`
+        : "none";
+    el.style.setProperty("background-image", value, "important");
+    if (settings.mode === "replace") el.style.setProperty("background-size", "cover", "important");
+  }
+
+  function restoreBg(el) {
+    const v = el.getAttribute("data-deafd-bg");
+    if (v === "\u0000") el.style.removeProperty("background-image");
+    else el.style.setProperty("background-image", v);
+    el.style.removeProperty("background-size");
+    el.removeAttribute("data-deafd-bg");
+  }
+
   // Hide only the pictures/videos inside c (or c itself if it is one). Tiny icons are left alone.
   function hideMedia(c) {
     const list = c.matches(MEDIA) ? [c] : [...c.querySelectorAll(MEDIA)];
@@ -462,6 +501,7 @@
       if (settings.mode === "replace") replaceMedia(top);
       else hide(top);
     }
+    for (const el of bgElements(c)) swapBg(el);
   }
 
   // Dispatch one hit according to the "block" target: all | images | text.
@@ -741,6 +781,7 @@
   function reset() {
     document.querySelectorAll(`[${PH}]`).forEach((n) => n.remove());
     document.querySelectorAll("[data-deafd-rep]").forEach((n) => n.remove());
+    document.querySelectorAll("[data-deafd-bg]").forEach(restoreBg);
     document.querySelectorAll('img[data-deafd="replace"]').forEach(restoreImg);
     document.querySelectorAll("source[data-deafd-o-srcset]").forEach((src) => {
       src.setAttribute("srcset", src.getAttribute("data-deafd-o-srcset"));

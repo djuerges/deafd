@@ -11,6 +11,7 @@ const dir = path.join(__dirname, "..", "fixtures");
 function route(url) {
   const p = url.split("?")[0];
   if (p === "/") return "test.html";
+  if (p === "/demo") return "demo.html";
   if (p.startsWith("/politik/")) return "article-slug.html";
   if (p === "/article-afd") return "article-afd.html";
   if (p === "/article-ok") return "article-ok.html";
@@ -19,6 +20,15 @@ function route(url) {
 
 function createServer() {
   return http.createServer((req, res) => {
+    if (req.url.startsWith("/pic/")) {
+      // decorative gradient "photos" for the demo page, stable per name
+      const name = decodeURIComponent(req.url.slice(5));
+      let h = 0;
+      for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const a = h % 360, b = (a + 50) % 360;
+      res.setHeader("content-type", "image/svg+xml");
+      return res.end(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${a},55%,62%)"/><stop offset="1" stop-color="hsl(${b},60%,48%)"/></linearGradient></defs><rect width="480" height="300" fill="url(#g)"/><circle cx="${100 + (h % 280)}" cy="${90 + (h % 90)}" r="${50 + (h % 40)}" fill="rgba(255,255,255,.28)"/><rect x="0" y="210" width="480" height="90" fill="rgba(0,0,0,.18)"/></svg>`);
+    }
     if (req.url.startsWith("/img/")) {
       const label = decodeURIComponent(req.url.slice(5)).replace(/\.svg$/, "").replace(/[<>&"]/g, "");
       res.setHeader("content-type", "image/svg+xml");

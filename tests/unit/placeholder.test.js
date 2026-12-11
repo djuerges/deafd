@@ -33,8 +33,8 @@ test("placeholderInfo variants: headline, label, minimal", () => {
   const l = ph(load(FEED, { settings: { mode: "placeholder", placeholderInfo: "label" } }));
   assert.equal(l.getAttribute("data-deafd-placeholder"), "label");
   assert.equal(l.querySelector(".deafd-peek"), null, "label-only never carries the headline text");
-  const m = ph(load(FEED, { settings: { mode: "placeholder", placeholderInfo: "minimal" } }));
-  assert.equal(m.querySelector(".deafd-peek"), null);
+  const legacy = ph(load(FEED, { settings: { mode: "placeholder", placeholderInfo: "minimal" } }));
+  assert.equal(legacy.getAttribute("data-deafd-placeholder"), "label", "removed 'minimal' value falls back to label only");
 });
 
 test("headline falls back to trimmed text when no heading exists", () => {
@@ -160,8 +160,8 @@ test("preview popover: one shared element, never scanned, hidden after reveal", 
   assert.equal(p.$("[data-deafd-pop]").style.getPropertyValue("display"), "none");
 });
 
-test("only the 'hover' info mode has a popover; label/minimal show no headline anywhere", () => {
-  for (const info of ["label", "minimal"]) {
+test("only the 'hover' info mode has a popover; label shows no headline anywhere", () => {
+  for (const info of ["label"]) {
     const p = load(FEED, { settings: { mode: "placeholder", placeholderInfo: info } });
     assert.deepEqual(preview(p), []);
     assert.equal(ph(p).getAttribute("title"), null);

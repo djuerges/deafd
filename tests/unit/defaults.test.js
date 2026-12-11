@@ -56,3 +56,15 @@ test("right-wing media domains are blocked by default, incl. subdomains, but not
   for (const id of ["a", "b", "c"]) assert.ok(p.hidden("#" + id), id);
   assert.ok(!p.hidden("#d") && !p.hidden("#e"));
 });
+
+test("youth organisation: 'Junge Alternative' and the abbreviation JA (all caps only)", () => {
+  const p = load(`<ul>
+    <li id="a"><h3>Junge Alternative löst sich auf</h3></li>
+    <li id="b"><h3>JA-Chef kritisiert Bundesvorstand</h3></li>
+    <li id="c"><h3>Ja, das Wetter wird besser</h3></li>
+    <li id="d"><h3>Die JA ruft zur Demo auf</h3></li>
+    <li id="e"><h3>Java und JavaScript im Vergleich</h3></li>
+  </ul>`, { settings: { mode: "hide" } });
+  for (const id of ["a", "b", "d"]) assert.ok(p.hidden("#" + id), id);
+  assert.ok(!p.hidden("#c") && !p.hidden("#e"));
+});
