@@ -9,7 +9,7 @@ test("placeholder has label, headline peek and action; default info is 'hover'",
   const p = load(FEED, { settings: { mode: "placeholder" } });
   const bar = ph(p);
   assert.equal(bar.getAttribute("data-deafd-placeholder"), "hover");
-  assert.equal(bar.querySelector(".deafd-label").textContent, "AfD content hidden");
+  assert.equal(bar.querySelector(".deafd-label").textContent, "Hover to preview");
   assert.equal(bar.querySelector(".deafd-peek").textContent, "AfD gewinnt Wahl in Sachsen-Anhalt");
   assert.equal(bar.querySelector(".deafd-act").textContent, "Show");
   assert.equal(bar.getAttribute("role"), "button");
@@ -90,9 +90,9 @@ test("adjacent hidden items share one bar; a visible item starts a new group", (
   </div>`, { settings: { mode: "placeholder" } });
   const bars = p.doc.querySelectorAll("[data-deafd-placeholder]");
   assert.equal(bars.length, 2);
-  assert.equal(bars[0].querySelector(".deafd-label").textContent, "3 items hidden");
+  assert.equal(bars[0].querySelector(".deafd-label").textContent, "3 items · hover to preview");
   assert.match(bars[0].querySelector(".deafd-peek").textContent, /AfD eins · AfD zwei · AfD drei/);
-  assert.equal(bars[1].querySelector(".deafd-label").textContent, "AfD content hidden");
+  assert.equal(bars[1].querySelector(".deafd-label").textContent, "Hover to preview");
 });
 
 test("clicking a merged bar reveals every item of the group", () => {
@@ -109,4 +109,33 @@ test("merging also works for items added later", async () => {
   p.$("#g").append(b);
   await p.settle();
   assert.equal(p.doc.querySelectorAll("[data-deafd-placeholder]").length, 1);
+});
+
+test("carousel/grid cells without known card markup are hidden as a whole", () => {
+  const slide = (n, hit) => `<div class="slide"><span class="kicker">Politik</span><h3>${hit ? "Siegmund eröffnet Sitzung" : "Wetter heute"}</h3><p>Zusammenfassung des Artikels Nummer ${n} mit etwas Text.</p><a href="/a${n}">Weiterlesen</a></div>`;
+  const p = load(`<div id="row">${slide(1, true)}${slide(2, false)}${slide(3, true)}</div>`, { settings: { mode: "placeholder" } });
+  const slides = p.doc.querySelectorAll(".slide");
+  assert.ok(slides[0].hasAttribute("data-deafd"), "first slide hidden as a whole");
+  assert.ok(!slides[1].hasAttribute("data-deafd"));
+  assert.ok(slides[2].hasAttribute("data-deafd"));
+  assert.equal(p.doc.querySelectorAll("[data-deafd-placeholder]").length, 2, "one bar per slide, not one per fragment");
+});
+
+test("single wrappers around a hidden item are hidden too (no empty shells)", () => {
+  const p = load(`<ul><li id="shell"><div class="pad"><div class="inner"><article id="a"><h3>AfD gewinnt</h3></article></div></div></li><li id="other"><h3>Wetter</h3></li></ul>`, { settings: { mode: "hide" } });
+  assert.ok(p.$(".pad").hasAttribute("data-deafd"), "plain div wrappers are folded in");
+  assert.ok(!p.hidden("#shell"), "but never the list item itself");
+  assert.ok(!p.hidden("#other"));
+});
+
+test("feed-like containers are never hidden as a whole (infinite scroll safe)", async () => {
+  const p = load(`<div id="feed"><div class="item"><h3>AfD eins</h3></div></div>`, { settings: { mode: "hide" } });
+  assert.ok(!p.hidden("#feed"));
+  const n = p.doc.createElement("div");
+  n.className = "item";
+  n.id = "later";
+  n.innerHTML = "<h3>Wetter</h3>";
+  p.$("#feed").append(n);
+  await p.settle();
+  assert.ok(!p.hidden("#later"), "later, unrelated items stay visible");
 });

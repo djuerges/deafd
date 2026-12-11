@@ -173,7 +173,7 @@
     "message": "Auf dieser Seite nicht aktiv"
   },
   "ph_label": {
-    "message": "AfD-Inhalt ausgeblendet"
+    "message": "Inhalt ausgeblendet"
   },
   "ph_show": {
     "message": "Anzeigen"
@@ -182,7 +182,7 @@
     "message": "Bild"
   },
   "ov_title": {
-    "message": "AfD-Inhalt ausgeblendet"
+    "message": "Inhalt ausgeblendet"
   },
   "ov_block_site": {
     "message": "Seite steht auf deiner Sperrliste"
@@ -216,6 +216,17 @@
   },
   "ph_label_n": {
     "message": "$COUNT$ Inhalte ausgeblendet",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "ph_label_hover": {
+    "message": "Zum Vorschauen darüberfahren"
+  },
+  "ph_label_hover_n": {
+    "message": "$COUNT$ Inhalte · zum Vorschauen darüberfahren",
     "placeholders": {
       "count": {
         "content": "$1"

@@ -107,9 +107,27 @@
     return !!el.closest(HEADLINE_LIKE) || (el.textContent || "").length <= 140;
   }
 
+  // Generic card detector for sites without card markup we know: an ancestor that is one of
+  // several siblings with the same tag and class (carousel slides, grid cells) and holds a link.
+  function repeatedCard(el) {
+    let c = el;
+    for (let i = 0; i < 8 && c && !NEVER.has(c.tagName); i++, c = c.parentElement) {
+      const p = c.parentElement;
+      if (!p || !c.className || typeof c.className !== "string") continue;
+      let same = 0;
+      for (const s of p.children) if (s.tagName === c.tagName && s.className === c.className) same++;
+      if (same < 2) continue;
+      const len = (c.textContent || "").length;
+      if (len >= 20 && len <= 3000 && (c.matches("a[href]") || c.querySelector("a[href]"))) return c;
+    }
+    return null;
+  }
+
   function findContainer(el) {
     let c = el.closest(CARD_ALL);
     if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
+    const rep = repeatedCard(el);
+    if (rep) return rep;
     c = el.closest(BLOCKS) || el.closest("a") || el;
     return NEVER.has(c.tagName) ? null : c;
   }
@@ -147,17 +165,21 @@
     ph.setAttribute(PH, info);
     ph.setAttribute("role", "button");
     ph.setAttribute("tabindex", "0");
-    if (getComputedStyle(el).display.startsWith("inline")) ph.setAttribute("data-inline", "");
+    // Small or inline things (a name inside a sentence, a table cell link) get an icon-only chip.
+    const r = el.getBoundingClientRect();
+    const small = r.width > 0 && r.width < 200 && (el.textContent || "").length < 50;
+    if (getComputedStyle(el).display.startsWith("inline") || small) ph.setAttribute("data-inline", "");
     const part = (cls, text) => {
       const s = document.createElement("span");
       s.className = cls;
       s.textContent = text;
       return s;
     };
-    ph.append(part("deafd-ico", ""), part("deafd-label", t("ph_label")));
+    ph.append(part("deafd-ico", ""), part("deafd-label", t(info === "hover" ? "ph_label_hover" : "ph_label")));
     const head = headlineOf(el);
     if (info === "hover" || info === "headline") ph.append(part("deafd-peek", head));
     ph.append(part("deafd-act", t("ph_show")));
+    if (ph.hasAttribute("data-inline") && head) ph.title = head; // native tooltip is fine for a tiny icon
     ph._els = [el];
     ph._heads = [head];
     return ph;
@@ -171,7 +193,7 @@
     first._heads.push(...other._heads);
     other.remove();
     const n = first._els.length;
-    first.querySelector(".deafd-label").textContent = t("ph_label_n", String(n));
+    first.querySelector(".deafd-label").textContent = t(first.getAttribute(PH) === "hover" ? "ph_label_hover_n" : "ph_label_n", String(n));
     const peek = first.querySelector(".deafd-peek");
     if (peek) {
       const all = first._heads.filter(Boolean).join(" · ");
@@ -195,8 +217,30 @@
     dirty.clear();
   }
 
+  // If el is the only thing inside its wrapper(s), hide the outermost such wrapper instead, so
+  // empty shells (with their own margins, padding or fixed heights) do not leave gaps behind.
+  // Never climb into lists/sections or anything that looks like a feed container: it may get
+  // more children later (infinite scroll) and must not be hidden as a whole.
+  const NO_PROMOTE_TAG = /^(UL|OL|LI|DL|TABLE|TBODY|THEAD|TR|TD|SECTION|ARTICLE|MAIN|NAV|ASIDE|FORM|HEADER|FOOTER)$/;
+  const NO_PROMOTE_NAME = /feed|list|stream|result|container|content|main|grid|wrap|app|root|page|body|layout|column/i;
+
+  function promote(el) {
+    if (el.matches(MEDIA)) return el;
+    const text = (el.textContent || "").trim();
+    for (let i = 0; i < 3; i++) {
+      const p = el.parentElement;
+      if (!p || NEVER.has(p.tagName) || NO_PROMOTE_TAG.test(p.tagName) || p.children.length !== 1) break;
+      if (p.getAttribute("role") || NO_PROMOTE_NAME.test(`${p.id} ${typeof p.className === "string" ? p.className : ""}`)) break;
+      if ((p.textContent || "").trim() !== text) break;
+      if (p.hasAttribute(SHOWN) || p.hasAttribute(PH)) break;
+      el = p;
+    }
+    return el;
+  }
+
   function hide(el) {
     if (el.hasAttribute(SHOWN) || el.closest(`[${ATTR}]`)) return;
+    el = promote(el);
     const mode = settings.mode === "replace" ? "placeholder" : settings.mode;
     el.setAttribute(ATTR, mode);
     if (mode === "placeholder") {
@@ -237,6 +281,8 @@
   function attrContainer(el) {
     const c = el.closest(CARD_ALL);
     if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
+    // teaser links (wrapping a heading or picture) belong to their card; inline prose links do not
+    if (el.tagName === "A" && el.querySelector("h1,h2,h3,h4,img,picture")) return repeatedCard(el) || el;
     return el;
   }
 

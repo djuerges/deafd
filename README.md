@@ -42,6 +42,25 @@ Standardmäßig keine Netzwerkanfragen, kein Tracking. Nur wenn du „Zufällige
 - Einzelne Nachnamen können selten Fehltreffer erzeugen. Die Listen im Popup sind bearbeitbar, „Ausnahmen" hilft.
 - Nachträglich per Lazy-Loading gesetzte Bilder können einzeln durchrutschen.
 
+### Entwicklung
+
+```bash
+npm install
+scripts/test.sh          # Unit-Tests (jsdom) + End-to-End-Tests (echtes Chrome for Testing + Erweiterung)
+scripts/dev-browser.sh   # öffnet ein Chrome mit der Erweiterung und Testseiten
+```
+
+Die End-to-End-Tests brauchen Chrome for Testing (`npx playwright install chromium` oder `CHROME_BIN` setzen); das normale Chrome ab Version 137 ignoriert `--load-extension`.
+
+### Chrome Web Store
+
+```bash
+python3 scripts/make_icons.py   # nur nötig, wenn sich die Icons ändern (überschreibt die aktuellen Logo-Icons!)
+./scripts/package.sh            # -> dist/deafd-<version>.zip
+```
+
+Die ZIP-Datei im [Developer Dashboard](https://chrome.google.com/webstore/devconsole) hochladen. `PRIVACY.md` dient als Datenschutzerklärung, `assets/` enthält Grafiken für den Store-Eintrag.
+
 ---
 
 ## English
@@ -78,9 +97,7 @@ By default there are no network requests and no tracking. Only if you choose "Ra
 - Single-word surnames may rarely give false positives. Edit the lists in the popup; the "Exceptions" list helps.
 - Images set later by lazy-loaders can occasionally slip through.
 
----
-
-## Development / Entwicklung
+### Development
 
 ```bash
 npm install
@@ -98,6 +115,8 @@ python3 scripts/make_icons.py   # only if you change icons (overwrites the curre
 ```
 
 Upload the zip in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Use `PRIVACY.md` as the privacy policy and `assets/` for listing graphics.
+
+---
 
 ## License
 

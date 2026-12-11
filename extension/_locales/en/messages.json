@@ -173,7 +173,7 @@
     "message": "Not active on this page"
   },
   "ph_label": {
-    "message": "AfD content hidden"
+    "message": "Content hidden"
   },
   "ph_show": {
     "message": "Show"
@@ -182,7 +182,7 @@
     "message": "Image"
   },
   "ov_title": {
-    "message": "AfD content hidden"
+    "message": "Content hidden"
   },
   "ov_block_site": {
     "message": "Site is on your block list"
@@ -216,6 +216,17 @@
   },
   "ph_label_n": {
     "message": "$COUNT$ items hidden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "ph_label_hover": {
+    "message": "Hover to preview"
+  },
+  "ph_label_hover_n": {
+    "message": "$COUNT$ items · hover to preview",
     "placeholders": {
       "count": {
         "content": "$1"

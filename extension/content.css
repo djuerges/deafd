@@ -52,8 +52,12 @@ html:not([data-deafd-ready]) article,
   align-items: center !important;
   gap: 8px !important;
   box-sizing: border-box !important;
+  place-self: start !important;
+  align-self: flex-start !important;
+  height: fit-content !important;
+  flex: 0 0 auto !important;
   width: fit-content !important;
-  min-width: 128px !important;
+  min-width: 0 !important;
   max-width: calc(100% - 8px) !important;
   margin: 4px !important;
   padding: 4px 11px 4px 8px !important;
@@ -70,10 +74,17 @@ html:not([data-deafd-ready]) article,
 [data-deafd-placeholder][data-inline] {
   display: inline-flex !important;
   vertical-align: middle !important;
-  min-width: 0 !important;
+  gap: 0 !important;
   margin: 0 2px !important;
-  padding: 0 8px 0 6px !important;
-  font-size: 11px !important;
+  padding: 2px 5px 2px 4px !important;
+  min-width: 0 !important;
+}
+
+/* inline chips are icon-only; the headline is in the tooltip, click shows the content */
+[data-deafd-placeholder][data-inline] .deafd-label,
+[data-deafd-placeholder][data-inline] .deafd-peek,
+[data-deafd-placeholder][data-inline] .deafd-act {
+  display: none !important;
 }
 
 [data-deafd-placeholder]:hover,
@@ -99,6 +110,9 @@ html:not([data-deafd-ready]) article,
 }
 
 [data-deafd-placeholder] .deafd-label {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   flex: none !important;
   white-space: nowrap !important;
 }
