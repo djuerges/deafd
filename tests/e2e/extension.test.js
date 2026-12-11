@@ -86,13 +86,23 @@ test("extension loads and default settings hide the right cards", { skip }, asyn
   await p.close();
 });
 
-test("collapse bar: headline appears on hover, click reveals", { skip }, async () => {
+test("collapse bar: stays compact, headline appears in a popover on hover, click reveals", { skip }, async () => {
   const p = await open("/");
   const bar = p.locator("[data-deafd-placeholder]").first();
-  assert.equal(await bar.locator(".deafd-peek").isVisible(), false);
+  const before = await bar.boundingBox();
+  const pop = p.locator("[data-deafd-pop]");
+  assert.equal(await pop.count(), 0);
   await bar.hover();
-  assert.equal(await bar.locator(".deafd-peek").isVisible(), true);
-  assert.match(await bar.locator(".deafd-peek").textContent(), /AfD gewinnt Wahl/);
+  await p.waitForTimeout(200);
+  assert.equal(await pop.isVisible(), true);
+  assert.match(await pop.textContent(), /AfD gewinnt Wahl/);
+  const after = await bar.boundingBox();
+  assert.deepEqual([after.width, after.height], [before.width, before.height], "no layout shift on hover");
+  const box = await pop.boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 1200, "popover stays inside the viewport");
+  await p.mouse.move(5, 5);
+  await p.waitForTimeout(100);
+  assert.equal(await pop.isVisible(), false);
   await bar.click();
   assert.equal(await p.locator("article").first().evaluate((e) => e.hasAttribute("data-deafd")), false);
   await p.close();

@@ -232,5 +232,8 @@
         "content": "$1"
       }
     }
+  },
+  "ph_click": {
+    "message": "Click to show"
   }
 }

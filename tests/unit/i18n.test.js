@@ -58,7 +58,8 @@ test("manifest has default_locale and localized name/description", () => {
 test("content script speaks German when the browser is German", () => {
   const p = load(`<ul><li id="a"><h3>AfD gewinnt</h3></li></ul>`, { locale: "de", settings: { mode: "placeholder" } });
   assert.equal(p.$("[data-deafd-placeholder] .deafd-label").textContent, "Zum Vorschauen darüberfahren");
-  assert.equal(p.$("[data-deafd-placeholder] .deafd-act").textContent, "Anzeigen");
+  p.$("[data-deafd-placeholder]").dispatchEvent(new p.w.Event("mouseenter"));
+  assert.equal(p.$("[data-deafd-pop-hint]").textContent, "Zum Anzeigen klicken");
   const o = load("<article><h1>AfD</h1></article>", { locale: "de", head: '<meta property="og:type" content="article">' });
   assert.match(o.overlay().textContent, /Schlagzeile passt/);
   assert.deepEqual([...o.overlay().querySelectorAll("button")].map((b) => b.textContent), ["Zurück", "Trotzdem anzeigen"]);

@@ -4,14 +4,23 @@ const { load } = require("./helpers");
 
 const FEED = `<ul><li id="hit"><h3>AfD gewinnt Wahl in Sachsen-Anhalt</h3><p>Teaser text</p></li><li id="clean"><h3>Kuchen</h3></li></ul>`;
 const ph = (p) => p.$("[data-deafd-placeholder]");
+// hover over a bar and return the preview lines of the shared popover (without the click hint)
+const preview = (p, bar = ph(p)) => {
+  bar.dispatchEvent(new p.w.Event("mouseenter"));
+  const pop = p.$("[data-deafd-pop]");
+  return pop ? [...pop.children].filter((d) => !d.hasAttribute("data-deafd-pop-hint")).map((d) => d.textContent) : [];
+};
 
 test("placeholder has label, headline peek and action; default info is 'hover'", () => {
   const p = load(FEED, { settings: { mode: "placeholder" } });
   const bar = ph(p);
   assert.equal(bar.getAttribute("data-deafd-placeholder"), "hover");
   assert.equal(bar.querySelector(".deafd-label").textContent, "Hover to preview");
-  assert.equal(bar.querySelector(".deafd-peek").textContent, "AfD gewinnt Wahl in Sachsen-Anhalt");
-  assert.equal(bar.querySelector(".deafd-act").textContent, "Show");
+  assert.equal(bar.querySelector(".deafd-peek"), null, "hover mode keeps the bar compact, no inline headline");
+  assert.deepEqual(preview(p), ["AfD gewinnt Wahl in Sachsen-Anhalt"]);
+  assert.equal(p.$("[data-deafd-pop]").style.getPropertyValue("display"), "block");
+  bar.dispatchEvent(new p.w.Event("mouseleave"));
+  assert.equal(p.$("[data-deafd-pop]").style.getPropertyValue("display"), "none");
   assert.equal(bar.getAttribute("role"), "button");
   assert.equal(bar.getAttribute("tabindex"), "0");
 });
@@ -20,6 +29,7 @@ test("placeholderInfo variants: headline, label, minimal", () => {
   const h = ph(load(FEED, { settings: { mode: "placeholder", placeholderInfo: "headline" } }));
   assert.equal(h.getAttribute("data-deafd-placeholder"), "headline");
   assert.ok(h.querySelector(".deafd-peek"));
+  assert.equal(h.querySelector(".deafd-act").textContent, "Show");
   const l = ph(load(FEED, { settings: { mode: "placeholder", placeholderInfo: "label" } }));
   assert.equal(l.getAttribute("data-deafd-placeholder"), "label");
   assert.equal(l.querySelector(".deafd-peek"), null, "label-only never carries the headline text");
@@ -29,7 +39,7 @@ test("placeholderInfo variants: headline, label, minimal", () => {
 
 test("headline falls back to trimmed text when no heading exists", () => {
   const p = load(`<ul><li id="x"><span>AfD ${"sehr lang ".repeat(30)}</span></li></ul>`, { settings: { mode: "placeholder", scope: "everything" } });
-  const t = ph(p).querySelector(".deafd-peek").textContent;
+  const t = preview(p)[0];
   assert.ok(t.length <= 141 && t.endsWith("…"));
 });
 
@@ -37,7 +47,7 @@ test("image placeholder uses alt text as headline", () => {
   const p = load(`<ul><li><img id="i" src="/img/afd-x.jpg" alt="Parteitag in Magdeburg"></li></ul>`, {
     settings: { mode: "placeholder", target: "images" },
   });
-  assert.equal(ph(p).querySelector(".deafd-peek").textContent, "Parteitag in Magdeburg");
+  assert.deepEqual(preview(p), ["Parteitag in Magdeburg"]);
 });
 
 test("inline targets get an inline placeholder", () => {
@@ -70,14 +80,14 @@ test("headline is the one that matched, not a generic first heading in the conta
     <h2>Webergebnisse</h2>
     <div><a href="https://news.example/x"><h3>AfD erreicht Rekordwert in Sachsen-Anhalt</h3></a><div>Snippet text</div></div>
   </li></ul></div>`, { settings: { mode: "placeholder" } });
-  assert.equal(ph(p).querySelector(".deafd-peek").textContent, "AfD erreicht Rekordwert in Sachsen-Anhalt");
+  assert.deepEqual(preview(p), ["AfD erreicht Rekordwert in Sachsen-Anhalt"]);
 });
 
 test("hit inside a snippet (no heading) shows the matching snippet text", () => {
   const p = load(`<ul><li id="r"><h2>Webergebnisse</h2><div class="s">Die AfD liegt in Umfragen vorn</div></li></ul>`, {
     settings: { mode: "placeholder" },
   });
-  assert.match(ph(p).querySelector(".deafd-peek").textContent, /Die AfD liegt in Umfragen vorn/);
+  assert.match(preview(p)[0], /Die AfD liegt in Umfragen vorn/);
 });
 
 test("adjacent hidden items share one bar; a visible item starts a new group", () => {
@@ -91,7 +101,7 @@ test("adjacent hidden items share one bar; a visible item starts a new group", (
   const bars = p.doc.querySelectorAll("[data-deafd-placeholder]");
   assert.equal(bars.length, 2);
   assert.equal(bars[0].querySelector(".deafd-label").textContent, "3 items · hover to preview");
-  assert.match(bars[0].querySelector(".deafd-peek").textContent, /AfD eins · AfD zwei · AfD drei/);
+  assert.deepEqual(preview(p, bars[0]), ["AfD eins", "AfD zwei", "AfD drei"], "merged group lists every headline, one per line");
   assert.equal(bars[1].querySelector(".deafd-label").textContent, "Hover to preview");
 });
 
@@ -138,4 +148,22 @@ test("feed-like containers are never hidden as a whole (infinite scroll safe)", 
   p.$("#feed").append(n);
   await p.settle();
   assert.ok(!p.hidden("#later"), "later, unrelated items stay visible");
+});
+
+test("preview popover: one shared element, never scanned, hidden after reveal", async () => {
+  const p = load(FEED, { settings: { mode: "placeholder" } });
+  preview(p);
+  await p.settle();
+  assert.equal(p.doc.querySelectorAll("[data-deafd-pop]").length, 1);
+  assert.equal(p.$("[data-deafd-pop]").hasAttribute("data-deafd"), false);
+  ph(p).click();
+  assert.equal(p.$("[data-deafd-pop]").style.getPropertyValue("display"), "none");
+});
+
+test("only the 'hover' info mode has a popover; label/minimal show no headline anywhere", () => {
+  for (const info of ["label", "minimal"]) {
+    const p = load(FEED, { settings: { mode: "placeholder", placeholderInfo: info } });
+    assert.deepEqual(preview(p), []);
+    assert.equal(ph(p).getAttribute("title"), null);
+  }
 });

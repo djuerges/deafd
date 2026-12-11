@@ -36,6 +36,8 @@
   const CARD_ALL = siteCards.length ? CARD + "," + siteCards.join(",") : CARD;
 
   const OV = "data-deafd-overlay";
+  const POP = "data-deafd-pop";
+  const SKIP = `[${PH}],[${OV}],[${POP}]`;
   const ATTR_SEL = "a[href], img, [title], [aria-label]";
 
   const HEADLINE_LIKE = [
@@ -177,12 +179,63 @@
     };
     ph.append(part("deafd-ico", ""), part("deafd-label", t(info === "hover" ? "ph_label_hover" : "ph_label")));
     const head = headlineOf(el);
-    if (info === "hover" || info === "headline") ph.append(part("deafd-peek", head));
-    ph.append(part("deafd-act", t("ph_show")));
-    if (ph.hasAttribute("data-inline") && head) ph.title = head; // native tooltip is fine for a tiny icon
+    if (info === "headline") ph.append(part("deafd-peek", head));
+    if (info === "headline") ph.append(part("deafd-act", t("ph_show")));
+    if (info === "hover") {
+      // the preview lives in one shared floating popover: no reflow, may wrap over several lines
+      ph.addEventListener("mouseenter", () => showPop(ph));
+      ph.addEventListener("focus", () => showPop(ph));
+      ph.addEventListener("mouseleave", hidePop);
+      ph.addEventListener("blur", hidePop);
+    }
     ph._els = [el];
     ph._heads = [head];
     return ph;
+  }
+
+  // ---- shared hover preview ------------------------------------------------------------
+  let pop = null;
+
+  function hidePop() {
+    if (pop) pop.style.setProperty("display", "none", "important");
+  }
+
+  function showPop(ph) {
+    if (!ph._heads) return;
+    const heads = ph._heads.filter(Boolean).slice(0, 6);
+    if (!heads.length) return;
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.setAttribute(POP, "");
+      document.documentElement.append(pop);
+    }
+    pop.textContent = "";
+    for (const h of heads) {
+      const line = document.createElement("div");
+      line.textContent = h.length > 180 ? h.slice(0, 180) + "…" : h;
+      pop.append(line);
+    }
+    if (ph._heads.length > heads.length) {
+      const more = document.createElement("div");
+      more.textContent = "…";
+      pop.append(more);
+    }
+    const hint = document.createElement("div");
+    hint.setAttribute("data-deafd-pop-hint", "");
+    hint.textContent = t("ph_click");
+    pop.append(hint);
+    pop.style.setProperty("visibility", "hidden", "important");
+    pop.style.setProperty("display", "block", "important");
+    const r = ph.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    const margin = 8;
+    let left = Math.min(Math.max(margin, r.left), window.innerWidth - w - margin);
+    let top = r.bottom + 6;
+    if (top + h > window.innerHeight - margin) top = Math.max(margin, r.top - h - 6);
+    pop.style.setProperty("left", `${Math.round(left)}px`, "important");
+    pop.style.setProperty("top", `${Math.round(top)}px`, "important");
+    pop.style.setProperty("visibility", "visible", "important");
   }
 
   // Parents that got a new placeholder; neighbouring bars are merged into one ("3 items hidden").
@@ -246,6 +299,7 @@
     if (mode === "placeholder") {
       const ph = makePlaceholder(el);
       const revealAll = () => {
+        hidePop();
         for (const e of ph._els) reveal(e, null);
         ph.remove();
       };
@@ -489,7 +543,7 @@
     const list = base.matches(ATTR_SEL) ? [base] : [];
     list.push(...base.querySelectorAll(ATTR_SEL));
     for (const el of list) {
-      if (el.hasAttribute(ATTR) || el.closest(`[${PH}],[${OV}]`)) continue;
+      if (el.hasAttribute(ATTR) || el.closest(SKIP)) continue;
       const hit = attrHit(el);
       if (hit === null) continue;
       if (excluded(hit)) continue;
@@ -501,7 +555,7 @@
     const p = n.parentElement;
     if (!p || SKIP_TAGS.has(p.tagName) || p.isContentEditable) return false;
     if (n.nodeValue.length < 3 || !matches(n.nodeValue)) return false;
-    if (p.closest(`[${PH}],[${OV}]`)) return false;
+    if (p.closest(SKIP)) return false;
     return true;
   }
 
@@ -516,7 +570,7 @@
   function scan(root) {
     if (!root || !root.isConnected) return;
     const base = root.nodeType === Node.ELEMENT_NODE ? root : root.parentElement;
-    if (!base || base.closest(`[${PH}],[${OV}]`)) return;
+    if (!base || base.closest(SKIP)) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (textHit(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
     });
@@ -654,7 +708,7 @@
       } else {
         for (const n of m.addedNodes) {
           if (n.nodeType === Node.ELEMENT_NODE) {
-            if (!n.hasAttribute(PH) && !n.hasAttribute(OV)) elements.add(n);
+            if (!n.hasAttribute(PH) && !n.hasAttribute(OV) && !n.hasAttribute(POP)) elements.add(n);
           } else if (n.nodeType === Node.TEXT_NODE) {
             texts.add(n);
           }
