@@ -44,7 +44,16 @@ const DEAFD_DEFAULTS = {
     "afd-fraktion-bw.de",
     "afd-fraktion-rlp.de",
     "afd-fraktion-mv.de",
-    "generation-deutschland.de"
+    "generation-deutschland.de",
+    // AfD-aligned / right-wing media
+    "jungefreiheit.de",
+    "junge-freiheit.de",
+    "compact-online.de",
+    "pi-news.net",
+    "journalistenwatch.com",
+    "deutschland-kurier.org",
+    "ansage.org",
+    "freilich-magazin.com"
   ],
   // One per line. Substring of the link path, case-insensitive, "*" = wildcard. e.g. /thema/afd
   blockPaths: [],

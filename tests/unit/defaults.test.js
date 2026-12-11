@@ -44,3 +44,15 @@ test("default names and domains actually work end to end", () => {
   for (const id of ["a", "b", "c", "d", "e"]) assert.ok(p.hidden("#" + id), id);
   assert.ok(!p.hidden("#f") && !p.hidden("#g"));
 });
+
+test("right-wing media domains are blocked by default, incl. subdomains, but not look-alikes", () => {
+  const p = load(`<ul>
+    <li id="a"><a href="https://www.compact-online.de/x">x</a></li>
+    <li id="b"><a href="https://pi-news.net/y">y</a></li>
+    <li id="c"><a href="https://jungefreiheit.de/politik/z">z</a></li>
+    <li id="d"><a href="https://tichyseinblick-fake.example/z">z</a></li>
+    <li id="e"><a href="https://journalismwatch.example/z">z</a></li>
+  </ul>`, { settings: { mode: "hide", matchAttributes: false } });
+  for (const id of ["a", "b", "c"]) assert.ok(p.hidden("#" + id), id);
+  assert.ok(!p.hidden("#d") && !p.hidden("#e"));
+});
