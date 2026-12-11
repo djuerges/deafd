@@ -100,13 +100,18 @@ async function session(lang, colorScheme, fn) {
           await p.waitForTimeout(250);
         }
         if (scheme === "light") {
-          // clip to the first three entries (plus the hover popover that may stick out)
-          const box = await p.evaluate(() => {
-            const r = document.querySelector("main").getBoundingClientRect();
-            const shown = [...document.querySelector("main").children].map((c) => c.getBoundingClientRect()).filter((b) => b.height > 0 && b.width > 100);
-            const first = shown[0], last = shown[Math.min(2, shown.length - 1)];
-            return { x: r.left - 4, y: first.top - 8, width: r.width + 8, height: last.bottom - first.top + 16 };
-          });
+          // clip to the first two articles (plus the hover popover that may stick out)
+          // first two articles only: the second one is the AfD post, so it is plain to see what happened to it
+          // (strict: it is simply gone, so the crop ends after the first article)
+          const box = await p.evaluate((extra) => {
+            const main = document.querySelector("main");
+            const r = main.getBoundingClientRect();
+            const [a1, a2] = main.querySelectorAll("article");
+            const bar = a2.previousElementSibling && a2.previousElementSibling.hasAttribute("data-deafd-placeholder") ? a2.previousElementSibling : null;
+            const vis = (e) => e && e.getBoundingClientRect().height > 0;
+            const end = vis(a2) ? a2 : bar || a1;
+            return { x: r.left - 4, y: a1.getBoundingClientRect().top - 8, width: r.width + 8, height: end.getBoundingClientRect().bottom - a1.getBoundingClientRect().top + 16 + extra };
+          }, name === "collapse" ? 110 : 0); // room for the hover popover
           await p.screenshot({ path: path.join(OUT, `preset-${name}.${lang}.png`), clip: box });
         }
         await p.close();
