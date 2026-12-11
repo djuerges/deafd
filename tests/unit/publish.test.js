@@ -4,7 +4,9 @@ const crypto = require("crypto");
 const { chrome, firefox, safari, amoJwt } = require("../../scripts/publish");
 
 test("dry runs describe the calls and need no credentials", async () => {
+  process.env.CWS_EXTENSION_ID = "abcd";
   assert.deepEqual((await chrome({ dry: true, publish: true })).map((c) => c.name), ["upload", "publish"]);
+  delete process.env.CWS_EXTENSION_ID;
   assert.deepEqual((await chrome({ dry: true })).map((c) => c.name), ["upload"]);
   assert.equal((await firefox({ dry: true })).length, 2);
   assert.equal(safari({ dry: true })[0][0], "xcodebuild");
