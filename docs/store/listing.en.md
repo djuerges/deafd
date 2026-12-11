@@ -44,3 +44,6 @@ Hide content related to the AfD on web pages according to the user's own keyword
 
 ## Privacy policy URL
 https://github.com/djuerges/deafd/blob/main/PRIVACY.md
+
+## Promo images
+Small tile (440×280, required): `assets/store/promo-en-440x280.png`. Marquee (1400×560, optional): `assets/store/promo-en-1400x560.png`. Regenerate: `node scripts/promo-tiles.js`.

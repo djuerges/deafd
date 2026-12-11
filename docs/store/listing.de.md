@@ -44,3 +44,6 @@ Inhalte mit AfD-Bezug auf Webseiten nach den eigenen Stichwort-, Namens- und Dom
 
 ## Datenschutzerklärung (URL)
 https://github.com/djuerges/deafd/blob/main/PRIVACY.md
+
+## Werbegrafiken
+Small tile (440×280, required): `assets/store/promo-de-440x280.png`. Marquee (1400×560, optional): `assets/store/promo-de-1400x560.png`. Regenerate: `node scripts/promo-tiles.js`.
