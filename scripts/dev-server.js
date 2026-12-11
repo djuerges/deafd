@@ -12,6 +12,7 @@ function route(url) {
   const p = url.split("?")[0];
   if (p === "/") return "test.html";
   if (p === "/demo") return "demo.html";
+  if (p === "/grid") return "grid.html";
   if (p.startsWith("/politik/")) return "article-slug.html";
   if (p === "/article-afd") return "article-afd.html";
   if (p === "/article-ok") return "article-ok.html";

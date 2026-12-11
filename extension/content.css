@@ -71,6 +71,19 @@ html:not([data-deafd-ready]) article,
   transition: background 0.15s ease, padding 0.15s ease !important;
 }
 
+[data-deafd-placeholder][data-cell="grid"] {
+  justify-self: stretch !important;
+  align-self: start !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 4px 0 !important;
+}
+
+[data-deafd-placeholder][data-cell="flex"] {
+  max-width: 100% !important;
+  margin: 4px 0 !important;
+}
+
 [data-deafd-placeholder][data-inline] {
   display: inline-flex !important;
   vertical-align: middle !important;

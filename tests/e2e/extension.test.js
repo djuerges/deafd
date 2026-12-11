@@ -307,3 +307,23 @@ test("collapse bar is immune to aggressive site CSS (e.g. GitHub's .label / div 
   assert.notEqual(st.bg, "rgb(255, 0, 0)");
   await p.close();
 });
+
+test("grid / flex cells: the bar takes over the whole cell so neighbours stay put", { skip }, async () => {
+  const p = await open("/grid");
+  const m = await p.evaluate(() => {
+    const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; };
+    const gridBar = document.querySelector("#grid > [data-deafd-placeholder]");
+    const rowBar = document.querySelector("#row > [data-deafd-placeholder]");
+    return {
+      gridBar: gridBar && box(gridBar), g2: box(document.getElementById("g2")), g3: box(document.getElementById("g3")),
+      rowBar: rowBar && box(rowBar), r2: box(document.getElementById("r2")),
+      barCount: document.querySelectorAll("[data-deafd-placeholder]").length,
+    };
+  });
+  assert.equal(m.barCount, 2);
+  // the bar spans the width of one column (≈ the width of its neighbours), not a small pill
+  assert.ok(m.gridBar[1] > m.g2[1] * 0.9, JSON.stringify(m));
+  assert.ok(m.g2[0] > m.gridBar[0] + m.gridBar[1], "neighbour stays in its own column");
+  assert.ok(m.rowBar[1] > m.r2[1] * 0.9, JSON.stringify(m));
+  await p.close();
+});

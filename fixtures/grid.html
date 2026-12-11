@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Grid</title>
+<style>
+body{font:16px sans-serif;margin:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.row{display:flex;gap:20px;margin-top:30px}
+.row>article{flex:1 1 0}
+article{border:1px solid #ccc;padding:12px;min-height:160px}
+</style></head><body>
+<div class="grid" id="grid">
+  <article id="g1"><h3>Sachsen-Anhalt: AfD stellt Ministerpräsidenten</h3><p>Teaser eins im Raster, erste Spalte.</p></article>
+  <article id="g2"><h3>Kuchenrezept der Woche</h3><p>Bleibt stehen.</p></article>
+  <article id="g3"><h3>Wetter am Wochenende</h3><p>Bleibt stehen.</p></article>
+</div>
+<div class="row" id="row">
+  <article id="r1"><h3>Weidel gibt Interview</h3><p>Flex-Zeile, erste Karte.</p></article>
+  <article id="r2"><h3>Fußball: Spielbericht</h3><p>Bleibt stehen.</p></article>
+</div>
+</body></html>

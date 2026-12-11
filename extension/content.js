@@ -265,7 +265,8 @@
       let cur = null;
       for (const child of [...parent.children]) {
         if (child.hasAttribute(PH) && child._els) {
-          if (cur) mergeInto(cur, child);
+          // bars standing in for grid / flex cells keep their own cell
+          if (cur && !child.hasAttribute("data-cell") && !cur.hasAttribute("data-cell")) mergeInto(cur, child);
           else cur = child;
         } else if (!child.hasAttribute(ATTR)) {
           cur = null; // a visible element ends the group
@@ -296,13 +297,43 @@
     return el;
   }
 
+  // A teaser that is one cell of a grid / flex row next to other items: its bar takes over the
+  // whole cell width (and grid position) so the neighbours stay exactly where they were.
+  function cellOf(el) {
+    const parent = el.parentElement;
+    if (!parent) return null;
+    const pcs = getComputedStyle(parent);
+    const r = el.getBoundingClientRect();
+    if (r.width < 200) return null;
+    const grid = pcs.display === "grid" || pcs.display === "inline-grid";
+    const row = (pcs.display === "flex" || pcs.display === "inline-flex") && pcs.flexDirection.startsWith("row");
+    if (!grid && !row) return null;
+    const others = [...parent.children].filter((c) => c !== el && !c.hasAttribute(PH) && c.getBoundingClientRect().width > 0);
+    if (!others.length) return null;
+    const cs = getComputedStyle(el);
+    return { grid, width: r.width, col: `${cs.gridColumnStart} / ${cs.gridColumnEnd}`, rowPos: `${cs.gridRowStart} / ${cs.gridRowEnd}` };
+  }
+
+  function applyCell(ph, c) {
+    ph.setAttribute("data-cell", c.grid ? "grid" : "flex");
+    if (c.grid) {
+      ph.style.setProperty("grid-column", c.col, "important");
+      ph.style.setProperty("grid-row", c.rowPos, "important");
+    } else {
+      ph.style.setProperty("width", `${Math.round(c.width)}px`, "important");
+      ph.style.setProperty("flex", `0 0 ${Math.round(c.width)}px`, "important");
+    }
+  }
+
   function hide(el) {
     if (el.hasAttribute(SHOWN) || el.closest(`[${ATTR}]`)) return;
     el = promote(el);
     const mode = settings.mode === "replace" ? "placeholder" : settings.mode;
+    const cell = mode === "placeholder" ? cellOf(el) : null; // measure before it is hidden
     el.setAttribute(ATTR, mode);
     if (mode === "placeholder") {
       const ph = makePlaceholder(el);
+      if (cell && !ph.hasAttribute("data-inline")) applyCell(ph, cell);
       const revealAll = () => {
         hidePop();
         for (const e of ph._els) reveal(e, null);
