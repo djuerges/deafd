@@ -128,3 +128,23 @@ test("iframes (embedded video players) count as pictures/videos", () => {
   });
   assert.ok(p.hidden("#v"));
 });
+
+test("BEM parts of a teaser (zon-teaser__title ...) resolve to the whole card, not to the part", () => {
+  const p = load(`<div id="car">
+    <article class="zon-teaser zon-teaser--carousel" id="a">
+      <a class="zon-teaser__faux-link" href="/politik/2026-12/siegmund-afd-ministerpraesident" title="Ulrich Siegmund: Einer von 16">Einer von 16</a>
+      <figure><img class="zon-teaser__media-item" src="/img/x.jpg" alt="Ulrich Siegmund (AfD) kommt zur Konferenz"></figure>
+      <div class="zon-teaser__container">
+        <a class="zon-teaser__link" href="/politik/2026-12/siegmund-afd-ministerpraesident"><h3 class="zon-teaser__heading"><span class="zon-teaser__kicker"><span class="zon-teaser__kicker-text">Ulrich Siegmund</span></span><span class="zon-teaser__title">Einer von 16</span></h3></a>
+        <p class="zon-teaser__summary">An seinem dritten Tag als Ministerpräsident betritt er die Berliner Bühne.</p>
+        <div class="zon-teaser__actions"><a class="zon-teaser__commentcount" href="/x#comments" title="344 Kommentare">344</a><button aria-label="Artikel merken">m</button></div>
+      </div>
+    </article>
+    <article class="zon-teaser" id="b"><div class="zon-teaser__container"><h3 class="zon-teaser__heading">Kuchenrezept</h3></div></article>
+  </div>`, { settings: { mode: "hide" } });
+  assert.ok(p.hidden("#a"));
+  assert.ok(!p.hidden("#b"));
+  // nothing inside the card is hidden separately
+  assert.equal(p.doc.querySelectorAll("#a [data-deafd]").length, 0);
+  assert.equal(p.doc.querySelectorAll("[data-deafd-placeholder]").length, 0);
+});

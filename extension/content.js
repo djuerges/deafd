@@ -125,8 +125,23 @@
     return null;
   }
 
-  function findContainer(el) {
+  // "[class*=teaser]" also matches BEM parts of a card (zon-teaser__title, card__body ...).
+  // Starting from such a part, climb to the card itself.
+  const FUZZY = /teaser|card|story/i;
+  function cardOf(el) {
     let c = el.closest(CARD_ALL);
+    while (c && c.parentElement && !c.matches("article,li,[role=article],[role=listitem]")) {
+      const cls = [...c.classList].filter((k) => FUZZY.test(k));
+      if (!cls.length || !cls.every((k) => k.includes("__"))) break;
+      const up = c.parentElement.closest(CARD_ALL);
+      if (!up || NEVER.has(up.tagName) || (up.textContent || "").length > 4000) break;
+      c = up;
+    }
+    return c;
+  }
+
+  function findContainer(el) {
+    let c = cardOf(el);
     if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
     const rep = repeatedCard(el);
     if (rep) return rep;
@@ -369,7 +384,7 @@
   // Container for attribute-based hits: nearest card, otherwise only the element itself
   // (so an inline link or image never takes its whole paragraph with it).
   function attrContainer(el) {
-    const c = el.closest(CARD_ALL);
+    const c = cardOf(el);
     if (c && !NEVER.has(c.tagName) && (c.textContent || "").length <= 4000) return c;
     // teaser links (wrapping a heading or picture) belong to their card; inline prose links do not
     if (el.tagName === "A" && el.querySelector("h1,h2,h3,h4,img,picture")) return repeatedCard(el) || el;
