@@ -28,5 +28,7 @@ jobs:
       - run: npm ci
       # Playwright's Chromium (loads unpacked extensions; branded Chrome 137+ does not)
       - run: npx playwright install --with-deps chromium
-      - run: DEBUG=pw:browser npm run test:e2e 2>&1 | grep -iE "extension|error|version|launch|cmd" | cut -c1-600 | head -40; exit ${PIPESTATUS[0]}
-        shell: bash
+      # runners export CHROME_BIN=/usr/bin/google-chrome (branded, ignores --load-extension): use Playwright's build
+      - run: npm run test:e2e
+        env:
+          CHROME_BIN: ""
