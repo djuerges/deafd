@@ -6,10 +6,13 @@
 //  - terms match whole words; German genitive "s" is tolerated ("Weidels")
 const DEAFD_DEFAULTS = {
   enabled: true,
-  // "placeholder": collapse into a click-to-show bar | "hide": remove silently | "blur": blur, click to reveal
+  // "placeholder": collapse into a click-to-show bar | "hide": remove silently (display:none) | "blur": blur, click to reveal
+  // | "replace": swap pictures for other pictures (non-picture items fall back to "placeholder")
   mode: "placeholder",
   // What to block: "all" = whole item (text + images), "images" = only pictures/videos of matching items, "text" = only the matching text
   target: "all",
+  // Pictures used by mode "replace": "animals" (built in) | "custom" (your own, uploaded in the popup)
+  replacePack: "animals",
   // "headlines": only headlines, links, titles, short text | "everything": any mention, hides whole paragraph/card
   scope: "headlines",
   disabledSites: [],

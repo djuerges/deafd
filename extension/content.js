@@ -46,6 +46,7 @@
 
   let settings = null;
   let matchers = [];
+  let customImages = [];
   let slugMatcher = null;
   let exclMatchers = [];
   let domains = [];
@@ -122,7 +123,7 @@
 
   function hide(el) {
     if (el.hasAttribute(SHOWN) || el.closest(`[${ATTR}]`)) return;
-    const mode = settings.mode;
+    const mode = settings.mode === "replace" ? "placeholder" : settings.mode;
     el.setAttribute(ATTR, mode);
     if (mode === "placeholder") {
       const ph = document.createElement("div");
@@ -159,6 +160,78 @@
   const MEDIA = "picture, img, video";
   const TEXT_BLOCKS = "h1,h2,h3,h4,h5,h6,p,blockquote,figcaption";
 
+  const ORIG = ["src", "srcset", "sizes"];
+
+  function pickReplacement(seed) {
+    const pack = settings.replacePack === "custom" && customImages.length ? customImages : DEAFD_ANIMALS;
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+    return pack[Math.abs(h) % pack.length];
+  }
+
+  function restoreImg(img) {
+    for (const a of ORIG) {
+      const v = img.getAttribute("data-deafd-o-" + a);
+      if (v === null) continue;
+      if (v === "\u0000") img.removeAttribute(a);
+      else img.setAttribute(a, v);
+      img.removeAttribute("data-deafd-o-" + a);
+    }
+    img.style.removeProperty("object-fit");
+  }
+
+  function replaceImg(img) {
+    const seed = img.currentSrc || img.getAttribute("src") || img.getAttribute("alt") || "x";
+    for (const a of ORIG) {
+      const v = img.getAttribute(a);
+      img.setAttribute("data-deafd-o-" + a, v === null ? "\u0000" : v);
+    }
+    const pic = img.closest("picture");
+    if (pic) {
+      pic.querySelectorAll("source").forEach((s) => {
+        if (s.hasAttribute("srcset")) {
+          s.setAttribute("data-deafd-o-srcset", s.getAttribute("srcset"));
+          s.removeAttribute("srcset");
+        }
+      });
+    }
+    img.removeAttribute("srcset");
+    img.removeAttribute("sizes");
+    img.setAttribute("src", pickReplacement(seed));
+    img.style.setProperty("object-fit", "cover", "important");
+    img.setAttribute(ATTR, "replace");
+    img.addEventListener(
+      "click",
+      (e) => {
+        if (img.getAttribute(ATTR) !== "replace") return;
+        e.preventDefault();
+        e.stopPropagation();
+        restoreImg(img);
+        pic && pic.querySelectorAll("source[data-deafd-o-srcset]").forEach((s) => {
+          s.setAttribute("srcset", s.getAttribute("data-deafd-o-srcset"));
+          s.removeAttribute("data-deafd-o-srcset");
+        });
+        img.removeAttribute(ATTR);
+        img.setAttribute(SHOWN, "");
+      },
+      { capture: true }
+    );
+  }
+
+  function replaceMedia(top) {
+    if (top.hasAttribute(SHOWN) || top.closest(`[${ATTR}]`)) return;
+    const img = top.tagName === "IMG" ? top : top.querySelector("img");
+    if (img) return replaceImg(img);
+    // <video>: hide it and put a picture in its place
+    const r = top.getBoundingClientRect();
+    const rep = document.createElement("img");
+    rep.setAttribute("data-deafd-rep", "");
+    rep.src = pickReplacement(top.currentSrc || top.getAttribute("poster") || "v");
+    rep.style.cssText = `width:${r.width || 320}px;height:${r.height || 180}px;object-fit:cover;display:block;max-width:100%`;
+    top.before(rep);
+    top.setAttribute(ATTR, "hide");
+  }
+
   // Hide only the pictures/videos inside c (or c itself if it is one). Tiny icons are left alone.
   function hideMedia(c) {
     const list = c.matches(MEDIA) ? [c] : [...c.querySelectorAll(MEDIA)];
@@ -167,7 +240,8 @@
       if (top.closest(`[${PH}]`)) continue;
       const r = top.getBoundingClientRect();
       if (r.width && r.width < 48) continue;
-      hide(top);
+      if (settings.mode === "replace") replaceMedia(top);
+      else hide(top);
     }
   }
 
@@ -418,6 +492,12 @@
 
   function reset() {
     document.querySelectorAll(`[${PH}]`).forEach((n) => n.remove());
+    document.querySelectorAll("[data-deafd-rep]").forEach((n) => n.remove());
+    document.querySelectorAll('img[data-deafd="replace"]').forEach(restoreImg);
+    document.querySelectorAll("source[data-deafd-o-srcset]").forEach((src) => {
+      src.setAttribute("srcset", src.getAttribute("data-deafd-o-srcset"));
+      src.removeAttribute("data-deafd-o-srcset");
+    });
     document.querySelectorAll(`[${ATTR}]`).forEach((n) => n.removeAttribute(ATTR));
     document.querySelectorAll(`[${SHOWN}]`).forEach((n) => n.removeAttribute(SHOWN));
     removeOverlay();
@@ -450,16 +530,19 @@
     }
   });
 
-  chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area !== "sync") return;
-    chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
-      settings = s;
-      apply();
+  function load() {
+    chrome.storage.local.get({ customImages: [] }, (l) => {
+      customImages = l.customImages;
+      chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
+        settings = s;
+        if (document.body) apply();
+      });
     });
+  }
+
+  chrome.storage.onChanged.addListener((_changes, area) => {
+    if (area === "sync" || area === "local") load();
   });
 
-  chrome.storage.sync.get(DEAFD_DEFAULTS, (s) => {
-    settings = s;
-    if (document.body) apply();
-  });
+  load();
 })();

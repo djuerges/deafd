@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>DeAfD test page</title>
+<meta property="og:type" content="website">
+<style>body{font-family:sans-serif;max-width:900px;margin:20px auto}article{display:flex;gap:12px;border-bottom:1px solid #ddd;padding:10px}img{width:240px;height:140px;object-fit:cover;background:#9ab}</style></head>
+<body>
+<h1>DeAfD test page</h1>
+<p>Each item below should react differently depending on target/mode in the popup.</p>
+<article><img src="/img/afd-parteitag.svg"><div><h3>AfD gewinnt Wahl in Sachsen-Anhalt</h3><p>Keyword in headline + image.</p></div></article>
+<article><a href="/politik/2026-12/afd-verbot-debatte" style="display:flex;gap:12px"><img src="/img/foto1.svg"><div><h3>Schlagzeile ohne Stichwort</h3><p>Only the link slug contains the keyword.</p></div></a></article>
+<article><img src="/img/weidel-rede.svg"><div><h3>Rede im Bundestag</h3><p>Only the image file name matches.</p></div></article>
+<article><img src="/img/kuchen.svg"><div><h3>Kuchenrezept der Woche</h3><p>Should never be touched.</p></div></article>
+<article><img src="/img/foto2.svg"><div><h3>Satire über die AfD</h3><p>Add "Satire" to Exceptions: stays visible.</p></div></article>
+<article><a href="https://www.afd.de/programm"><div><h3>Link zu afd.de</h3><p>Blocked domain.</p></div></a></article>
+</body></html>

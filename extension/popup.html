@@ -38,8 +38,24 @@
       <option value="placeholder">Collapse (click to show)</option>
       <option value="hide">Hide completely</option>
       <option value="blur">Blur (click to show)</option>
+      <option value="replace">Replace pictures</option>
     </select>
   </label>
+  <div id="packBox">
+    <label class="row">Replace with
+      <select id="replacePack">
+        <option value="animals">Cute animals</option>
+        <option value="custom">My own pictures</option>
+      </select>
+    </label>
+    <div class="hint">Non-picture items are collapsed instead. Own pictures stay on this device.</div>
+    <div class="buttons">
+      <input type="file" id="upload" accept="image/*" multiple hidden>
+      <button id="uploadBtn">Add pictures…</button>
+      <button id="clearImgs">Clear</button>
+      <span id="imgCount" class="hint"></span>
+    </div>
+  </div>
   <label class="row">Match
     <select id="scope">
       <option value="headlines">Headlines &amp; titles</option>
