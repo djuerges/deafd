@@ -36,3 +36,10 @@ test("firefox build: event-page background, gecko id, host permissions; chrome b
 test("background.js works as service worker and as event page (importScripts is optional)", () => {
   assert.match(read("extension/background.js"), /typeof importScripts === "function"/);
 });
+
+test("ext_description fits Safari's 112 character limit in every locale", () => {
+  for (const l of fs.readdirSync(path.join(__dirname, "..", "..", "extension", "_locales"))) {
+    const m = JSON.parse(read(`extension/_locales/${l}/messages.json`));
+    assert.ok(m.ext_description.message.length <= 112, `${l}: ${m.ext_description.message.length}`);
+  }
+});
