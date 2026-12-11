@@ -137,6 +137,12 @@
       if (!up || NEVER.has(up.tagName) || (up.textContent || "").length > 4000) break;
       c = up;
     }
+    // a fuzzy match inside a real <article> (taz: a.teaser-link inside article.article-teaser):
+    // the article is the card
+    if (c && !c.matches("article,[role=article]")) {
+      const a = c.parentElement && c.parentElement.closest("article,[role=article]");
+      if (a && !NEVER.has(a.tagName) && (a.textContent || "").length <= 4000) c = a;
+    }
     return c;
   }
 
@@ -326,17 +332,21 @@
     const others = [...parent.children].filter((c) => c !== el && !c.hasAttribute(PH) && c.getBoundingClientRect().width > 0);
     if (!others.length) return null;
     const cs = getComputedStyle(el);
-    return { grid, width: r.width, col: `${cs.gridColumnStart} / ${cs.gridColumnEnd}`, rowPos: `${cs.gridRowStart} / ${cs.gridRowEnd}` };
+    return { grid, width: r.width, pl: cs.paddingLeft, pr: cs.paddingRight, col: `${cs.gridColumnStart} / ${cs.gridColumnEnd}`, rowPos: `${cs.gridRowStart} / ${cs.gridRowEnd}` };
   }
 
   function applyCell(ph, c) {
     ph.setAttribute("data-cell", c.grid ? "grid" : "flex");
+    // keep the card's own inner gutter so the bar lines up with the neighbouring text
+    ph.style.setProperty("margin-left", c.pl, "important");
+    ph.style.setProperty("margin-right", c.pr, "important");
     if (c.grid) {
       ph.style.setProperty("grid-column", c.col, "important");
       ph.style.setProperty("grid-row", c.rowPos, "important");
     } else {
-      ph.style.setProperty("width", `${Math.round(c.width)}px`, "important");
-      ph.style.setProperty("flex", `0 0 ${Math.round(c.width)}px`, "important");
+      const w = Math.round(c.width - (parseFloat(c.pl) || 0) - (parseFloat(c.pr) || 0));
+      ph.style.setProperty("width", `${w}px`, "important");
+      ph.style.setProperty("flex", `0 0 ${w}px`, "important");
     }
   }
 

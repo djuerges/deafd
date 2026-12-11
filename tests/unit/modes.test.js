@@ -148,3 +148,15 @@ test("BEM parts of a teaser (zon-teaser__title ...) resolve to the whole card, n
   assert.equal(p.doc.querySelectorAll("#a [data-deafd]").length, 0);
   assert.equal(p.doc.querySelectorAll("[data-deafd-placeholder]").length, 0);
 });
+
+test("taz-style teaser: the link inside <article class=article-teaser> hides the whole article", () => {
+  const p = load(`<section class="columns is-multiline" id="s">
+    <article class="column article-teaser is-4" id="a"><a href="/Siegmund-gewaehlt/!6237605/" class="columns teaser-link">
+      <span class="is-block">Demokratieförderung unter Druck</span>
+      <span class="is-block link">Siegmund gewählt, „Demokratie leben!“ gekürzt</span><p>Nach der Wahl in Sachsen-Anhalt.</p></a></article>
+    <article class="column article-teaser is-4" id="b"><a href="/Wetter/!1/" class="columns teaser-link"><span>Wetter morgen</span></a></article>
+  </section>`, { settings: { mode: "hide" } });
+  assert.ok(p.hidden("#a"));
+  assert.ok(!p.hidden("#b"));
+  assert.equal(p.doc.querySelectorAll("#a [data-deafd]").length, 0);
+});

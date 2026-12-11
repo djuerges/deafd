@@ -172,7 +172,7 @@ function bundestag() {
     });
 }
 
-(async () => {
+async function main() {
   const src = fs.readFileSync(DEFAULTS, "utf8");
   const bi = src.indexOf(BEGIN);
   if (bi < 0) throw new Error("marker block missing in defaults.js");
@@ -223,4 +223,7 @@ function bundestag() {
   const ei = src.indexOf(END, bi);
   fs.writeFileSync(DEFAULTS, src.slice(0, bi) + block + src.slice(ei + END.length));
   console.log("written", DEFAULTS);
-})().catch((e) => { console.error(e); process.exit(1); });
+}
+
+module.exports = { clean, isPerson, surnameOf, afdRows, ascii };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

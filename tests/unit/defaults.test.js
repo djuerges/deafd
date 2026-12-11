@@ -68,3 +68,14 @@ test("youth organisation: 'Junge Alternative' and the abbreviation JA (all caps 
   for (const id of ["a", "b", "d"]) assert.ok(p.hidden("#" + id), id);
   assert.ok(!p.hidden("#c") && !p.hidden("#e"));
 });
+
+test("settings never use chrome.storage.sync (default lists exceed its 8KB item quota)", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const dir = path.join(__dirname, "..", "..", "extension");
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js"))) {
+    assert.ok(!/storage\.sync/.test(fs.readFileSync(path.join(dir, f), "utf8")), f);
+  }
+  const size = JSON.stringify(D.names).length;
+  assert.ok(size > 8192, "names list size " + size + " (guard: if this shrinks below 8KB the sync quota would no longer matter)");
+});

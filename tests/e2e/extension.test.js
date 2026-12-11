@@ -320,10 +320,28 @@ test("grid / flex cells: the bar takes over the whole cell so neighbours stay pu
       barCount: document.querySelectorAll("[data-deafd-placeholder]").length,
     };
   });
-  assert.equal(m.barCount, 2);
+  assert.equal(m.barCount, 3, "adjacent cells keep their own bar (no merging)");
   // the bar spans the width of one column (≈ the width of its neighbours), not a small pill
   assert.ok(m.gridBar[1] > m.g2[1] * 0.9, JSON.stringify(m));
   assert.ok(m.g2[0] > m.gridBar[0] + m.gridBar[1], "neighbour stays in its own column");
   assert.ok(m.rowBar[1] > m.r2[1] * 0.9, JSON.stringify(m));
+  await p.close();
+});
+
+test("settings with the long default lists persist (storage.local, no 8KB sync quota)", { skip }, async () => {
+  const pop = await popup();
+  await pop.locator("summary", { hasText: "Politician names" }).click();
+  const names = await pop.inputValue("#names");
+  assert.ok(names.length > 8192, "default names list exceeds the old storage.sync item quota");
+  await pop.fill("#names", names + "\nKuchenrezept");
+  await pop.click("#save");
+  await pop.close();
+  const pop2 = await popup();
+  await pop2.locator("summary", { hasText: "Politician names" }).click();
+  assert.match(await pop2.inputValue("#names"), /Kuchenrezept/);
+  assert.ok((await pop2.inputValue("#names")).length > 8192);
+  await pop2.close();
+  const p = await open("/");
+  assert.equal((await hiddenCards(p))[3], true);
   await p.close();
 });
