@@ -14,7 +14,7 @@ One click switches several options at once. If you change a single option afterw
 | Images → cute animals (built-in drawings) | Keeps the text, swaps matching pictures for built-in animal drawings (works offline). |
 | Images → random animal photos (online) | Same, with random animal photos linked from placedog.net, cataas.com and placebear.com. |
 | Hide images only | Matching pictures disappear, text stays. |
-| Text only | Matching text is collapsed, pictures stay. |
+| Hide text only | Matching text is collapsed, pictures stay. |
 
 ## Switches
 

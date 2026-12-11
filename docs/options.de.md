@@ -14,7 +14,7 @@ Ein Klick stellt mehrere Optionen auf einmal um. Wer danach eine einzelne Option
 | Bilder → süße Tiere (eingebaute Zeichnungen) | Text bleibt, Treffer-Bilder werden durch eingebaute Tierzeichnungen ersetzt (funktioniert offline). |
 | Bilder → zufällige Tierfotos (online) | Dasselbe mit zufälligen Tierfotos von placedog.net, cataas.com und placebear.com. |
 | Nur Bilder ausblenden | Treffer-Bilder verschwinden, Text bleibt. |
-| Nur Text | Treffer-Text wird eingeklappt, Bilder bleiben. |
+| Nur Text ausblenden | Treffer-Text wird eingeklappt, Bilder bleiben. |
 
 ## Schalter
 

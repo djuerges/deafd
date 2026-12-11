@@ -27,7 +27,7 @@
     "message": "Hide images only"
   },
   "preset_textOnly": {
-    "message": "Text only"
+    "message": "Hide text only"
   },
   "preset_custom": {
     "message": "Custom"

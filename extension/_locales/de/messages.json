@@ -27,7 +27,7 @@
     "message": "Nur Bilder ausblenden"
   },
   "preset_textOnly": {
-    "message": "Nur Text"
+    "message": "Nur Text ausblenden"
   },
   "preset_custom": {
     "message": "Benutzerdefiniert"

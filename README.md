@@ -26,8 +26,8 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
     <td align="center"><b>Tiere</b><br><img src="assets/screenshots/preset-animals.de.png" width="400" alt="Voreinstellung Tiere"></td>
   </tr>
   <tr>
-    <td align="center"><b>Nur Bilder</b><br><img src="assets/screenshots/preset-imagesOnly.de.png" width="400" alt="Voreinstellung Nur Bilder"></td>
-    <td align="center"><b>Nur Text</b><br><img src="assets/screenshots/preset-textOnly.de.png" width="400" alt="Voreinstellung Nur Text"></td>
+    <td align="center"><b>Nur Bilder ausblenden</b><br><img src="assets/screenshots/preset-imagesOnly.de.png" width="400" alt="Voreinstellung Nur Bilder ausblenden"></td>
+    <td align="center"><b>Nur Text ausblenden</b><br><img src="assets/screenshots/preset-textOnly.de.png" width="400" alt="Voreinstellung Nur Text ausblenden"></td>
   </tr>
 </table>
 
@@ -53,7 +53,7 @@ Chrome-Erweiterung, die AfD-Inhalte (Schlagzeilen, Beiträge, Videos, Kommentare
 | Verpixeln (Klick zum Anzeigen) | Treffer bleiben stehen, aber unscharf; Klick zeigt sie |
 | Bilder → süße Tiere | Text bleibt, Bilder werden durch Tierzeichnungen ersetzt |
 | Bilder → zufällige Tierfotos (online) | Wie oben, mit Fotos aus dem Netz (opt-in) |
-| Nur Bilder ausblenden / Nur Text | Genau eine Hälfte der Treffer |
+| Nur Bilder ausblenden / Nur Text ausblenden | Genau eine Hälfte der Treffer |
 
 Alle Optionen im Detail: **[docs/options.de.md](docs/options.de.md)**
 
@@ -132,8 +132,8 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
     <td align="center"><b>Animals</b><br><img src="assets/screenshots/preset-animals.en.png" width="400" alt="Preset Animals"></td>
   </tr>
   <tr>
-    <td align="center"><b>Images only</b><br><img src="assets/screenshots/preset-imagesOnly.en.png" width="400" alt="Preset Images only"></td>
-    <td align="center"><b>Text only</b><br><img src="assets/screenshots/preset-textOnly.en.png" width="400" alt="Preset Text only"></td>
+    <td align="center"><b>Hide images only</b><br><img src="assets/screenshots/preset-imagesOnly.en.png" width="400" alt="Preset Hide images only"></td>
+    <td align="center"><b>Hide text only</b><br><img src="assets/screenshots/preset-textOnly.en.png" width="400" alt="Preset Hide text only"></td>
   </tr>
 </table>
 
@@ -159,7 +159,7 @@ Chrome extension that hides AfD content (headlines, posts, videos, comments, sea
 | Blur (click to show) | Matches stay in place but blurred; click reveals them |
 | Images → cute animals | Text stays, pictures become animal drawings |
 | Images → random animal photos (online) | Same, with photos from the web (opt-in) |
-| Hide images only / Text only | Exactly one half of each match |
+| Hide images only / Hide text only | Exactly one half of each match |
 
 All options in detail: **[docs/options.md](docs/options.md)**
 
