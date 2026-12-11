@@ -2,7 +2,6 @@
 const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
-const crypto = require("crypto");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -12,10 +11,8 @@ const EXT = path.join(__dirname, "..", "..", "extension");
 
 const { findChrome } = require("../../scripts/chrome-path");
 
-// unpacked extension id = first 32 hex chars of sha256(path), 0-f mapped to a-p
-const extId = [...crypto.createHash("sha256").update(EXT).digest("hex").slice(0, 32)]
-  .map((c) => String.fromCharCode(97 + parseInt(c, 16)))
-  .join("");
+// the extension id is read from the background service worker once the browser is up
+let extId;
 
 const chromeBin = findChrome();
 const skip = chromeBin ? false : "no Chrome for Testing found (set CHROME_BIN)";
@@ -33,6 +30,8 @@ before(async () => {
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--headless=new", "--use-mock-keychain", "--password-store=basic"],
     viewport: { width: 1200, height: 900 },
   });
+  const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker", { timeout: 15000 }));
+  extId = new URL(sw.url()).host;
 });
 
 after(async () => {
